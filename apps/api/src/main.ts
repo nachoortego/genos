@@ -51,8 +51,8 @@ async function bootstrap() {
 
   if (!isProd) {
     const config = new DocumentBuilder()
-      .setTitle("Boilerplate API")
-      .setDescription("API documentation")
+      .setTitle("Genos API")
+      .setDescription("Selección de genotipo de soja con ensayos de RECSO")
       .setVersion("1.0.0")
       .addBearerAuth()
       .build();

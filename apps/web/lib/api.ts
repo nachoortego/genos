@@ -24,7 +24,8 @@ export async function apiFetch<T>(
   const res = await fetch(`${API_URL}${path}`, {
     ...rest,
     headers: {
-      "Content-Type": "application/json",
+      // Con FormData el navegador arma el Content-Type con su boundary.
+      ...(rest.body instanceof FormData ? {} : { "Content-Type": "application/json" }),
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...headers,
     },
