@@ -57,12 +57,12 @@ Un campo con dos ambientes distintos se corre dos veces, una por ambiente, cada 
 
 ## 4. Ajustes del modelo (cuatro, con valor por defecto)
 
-| Ajuste | Valores | Por defecto |
-|---|---|---|
-| Campañas a usar | 5, 7, 10, 12 o 15 | 5 |
-| Radio de búsqueda de ensayos | 0 a 300 km | 150 km |
-| Grupos de madurez a evaluar | de 3 corto a 6 largo | 4 corto, 4 largo y 5 corto |
-| Elegir por | Rinde, margen o ambos | Ambos lado a lado |
+| Ajuste                       | Valores               | Por defecto                |
+| ---------------------------- | --------------------- | -------------------------- |
+| Campañas a usar              | 5, 7, 10, 12 o 15     | 5                          |
+| Radio de búsqueda de ensayos | 0 a 300 km            | 150 km                     |
+| Grupos de madurez a evaluar  | de 3 corto a 6 largo  | 4 corto, 4 largo y 5 corto |
+| Elegir por                   | Rinde, margen o ambos | Ambos lado a lado          |
 
 - **Campañas:** el máximo es 15 porque SoyVAR cubre las últimas 15. Más campañas estabilizan el índice del ambiente pero suman cultivares que ya no se venden.
 - **Radio:** un radio chico deja pocos ensayos y uno grande mezcla ambientes distintos.
@@ -121,13 +121,13 @@ Objetivo: inferir la clase de suelo del campo (serie, capacidad de uso e índice
 
 **No encontré una API pública nacional del INTA que devuelva la clase de suelo por coordenadas.** Lo que existe:
 
-| Fuente | Qué da | Estado |
-|---|---|---|
-| Cartas de suelos vectoriales del INTA, provincia de Buenos Aires (escala 1:50.000) | Mapa de suelos y series. Se consulta por punto dentro de polígono, de forma local | Verificado: Zenodo 7837681, licencia CC BY 4.0, abril 2023, archivo `1_Mapa_de_Suelos_BA_50000_V2.rar` de 107 MB. Falta comprobar los atributos (serie, capacidad de uso, índice de productividad) |
-| Cartas de suelos de Córdoba | Mapa continuo en el geoportal MapasCordoba, con descarga en SHP, KML y JSON, y mapas de productividad derivados | Según un trabajo de IDERA, sin probar |
-| SisINTA | Más de 7.000 perfiles de suelo georreferenciados, con búsqueda por ubicación. El paquete de R SISINTAR trae `buscar_perfiles` (por ubicación y fechas), `check_sisinta` y una función de inicio de sesión | No verificado: el host `sisinta.inta.gob.ar` no respondió desde mi entorno. Puede requerir credenciales |
-| Visor GeoINTA (`visor.geointa.inta.gob.ar`) | Mapas de suelos, consumibles por WMS según una publicación | No verificado: no respondió desde mi entorno. Conviene pedir el GetCapabilities desde otra red |
-| WMS de IDESF, provincia de Santa Fe (`https://aswe.santafe.gov.ar/idesf/wms`) | La capa `minprod_aptitud_neta_suelos` responde consultas por punto, pero solo da la aptitud por departamento (por ejemplo clase A o B1 y hectáreas). La capa `ind_produccion`, "Suelos-índice de productividad (INTA)", falla hoy con un error de PostGIS por SRID | Probado: la primera es demasiado gruesa y la segunda no es usable |
+| Fuente                                                                             | Qué da                                                                                                                                                                                                                                                             | Estado                                                                                                                                                                                             |
+| ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Cartas de suelos vectoriales del INTA, provincia de Buenos Aires (escala 1:50.000) | Mapa de suelos y series. Se consulta por punto dentro de polígono, de forma local                                                                                                                                                                                  | Verificado: Zenodo 7837681, licencia CC BY 4.0, abril 2023, archivo `1_Mapa_de_Suelos_BA_50000_V2.rar` de 107 MB. Falta comprobar los atributos (serie, capacidad de uso, índice de productividad) |
+| Cartas de suelos de Córdoba                                                        | Mapa continuo en el geoportal MapasCordoba, con descarga en SHP, KML y JSON, y mapas de productividad derivados                                                                                                                                                    | Según un trabajo de IDERA, sin probar                                                                                                                                                              |
+| SisINTA                                                                            | Más de 7.000 perfiles de suelo georreferenciados, con búsqueda por ubicación. El paquete de R SISINTAR trae `buscar_perfiles` (por ubicación y fechas), `check_sisinta` y una función de inicio de sesión                                                          | No verificado: el host `sisinta.inta.gob.ar` no respondió desde mi entorno. Puede requerir credenciales                                                                                            |
+| Visor GeoINTA (`visor.geointa.inta.gob.ar`)                                        | Mapas de suelos, consumibles por WMS según una publicación                                                                                                                                                                                                         | No verificado: no respondió desde mi entorno. Conviene pedir el GetCapabilities desde otra red                                                                                                     |
+| WMS de IDESF, provincia de Santa Fe (`https://aswe.santafe.gov.ar/idesf/wms`)      | La capa `minprod_aptitud_neta_suelos` responde consultas por punto, pero solo da la aptitud por departamento (por ejemplo clase A o B1 y hectáreas). La capa `ind_produccion`, "Suelos-índice de productividad (INTA)", falla hoy con un error de PostGIS por SRID | Probado: la primera es demasiado gruesa y la segunda no es usable                                                                                                                                  |
 
 **Enfoque recomendado:** usar las cartas vectoriales por provincia como fuente principal, cargadas en una base espacial propia (GeoPackage o PostGIS) y consultadas por punto. SisINTA se usa como complemento (perfil más cercano) si se confirma el acceso. IDESF queda como respaldo grueso para Santa Fe.
 
@@ -149,11 +149,11 @@ Hoy el sistema distingue solo la época (primera o segunda), que viene dentro de
 
 **Tres niveles, de menor a mayor costo** (las estimaciones de esfuerzo son mías, no medidas):
 
-| Nivel | Qué hace | Datos | Modelo | Esfuerzo estimado |
-|---|---|---|---|---|
-| 0, hoy | Filtra por época (primera o segunda) | Ya está | Ya está | Cero |
-| 1 | Filtra por una ventana de días alrededor de la fecha del campo | Una columna nueva con la fecha de cada ensayo | Un filtro y un ajuste nuevo (ventana en días) | 1 a 2 días si la fecha sale de SoyVAR o del código. Más si hay que leerla de los PDF de los informes |
-| 2 | Usa la fecha como variable continua y modela su interacción con el cultivar y el grupo de madurez | La misma columna, con suficiente variación por localidad y campaña | Modelo mixto, con riesgo de sobreajuste | Varios días de modelado y validación. Conviene dejarlo para la v2 |
+| Nivel  | Qué hace                                                                                          | Datos                                                              | Modelo                                        | Esfuerzo estimado                                                                                    |
+| ------ | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ | --------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| 0, hoy | Filtra por época (primera o segunda)                                                              | Ya está                                                            | Ya está                                       | Cero                                                                                                 |
+| 1      | Filtra por una ventana de días alrededor de la fecha del campo                                    | Una columna nueva con la fecha de cada ensayo                      | Un filtro y un ajuste nuevo (ventana en días) | 1 a 2 días si la fecha sale de SoyVAR o del código. Más si hay que leerla de los PDF de los informes |
+| 2      | Usa la fecha como variable continua y modela su interacción con el cultivar y el grupo de madurez | La misma columna, con suficiente variación por localidad y campaña | Modelo mixto, con riesgo de sobreajuste       | Varios días de modelado y validación. Conviene dejarlo para la v2                                    |
 
 **Qué se pierde.**
 

@@ -47,3 +47,6 @@ lefthook-local.yml
 
 # Firebase (opcional)
 firebase-credentials.json
+
+# Datos crudos de SoyVAR (RECSO no publica licencia: no se commitean)
+data/raw/
