@@ -168,7 +168,7 @@ export default function HomePage() {
             <div className="mt-7 flex flex-col gap-2.5">
               <Button onClick={() => entrarDemo("user")} disabled={enviando !== null}>
                 <Sprout strokeWidth={1.75} aria-hidden />
-                {enviando === "user" ? "Entrando…" : "Entrar como productor"}
+                {enviando === "user" ? "Entrando…" : "Entrar como ingeniero agrónomo"}
               </Button>
               <Button
                 variant="secondary"
