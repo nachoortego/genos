@@ -1,0 +1,27 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// El rol vive acá y nunca en custom claims de Firebase: en dev el pool de
+// usuarios de Firebase es compartido entre proyectos (decisión
+// firebase-dev-compartido-prod-aislado del Hub).
+model User {
+  id          String   @id @default(cuid())
+  email       String   @unique
+  // Hash bcrypt. Sólo lo usa el login demo (dev sin Firebase): un usuario
+  // creado desde Firebase no tiene contraseña en la base.
+  password    String?
+  // uid de Firebase. Se completa en el primer login con Firebase.
+  firebaseUid String?  @unique @map("firebase_uid")
+  name        String?
+  role        String   @default("user")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@map("users")
+}

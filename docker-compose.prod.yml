@@ -1,0 +1,135 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    # Sin `ports`: Postgres sólo está en la red de Docker. Para entrar desde una
+    # compu, túnel SSH al VPS (ver AGENTS.md).
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - app-network
+
+  # Corre `prisma migrate deploy` una sola vez por release, antes de levantar la
+  # API. Si migrate deploy corriera dentro del entrypoint de `api` (como antes),
+  # escalar a 2+ réplicas de `api` dispararía migraciones concurrentes contra la
+  # misma tabla de control de versiones de Prisma — una carrera, no una operación
+  # idempotente en paralelo.
+  #
+  # Usa la imagen de `api` (no buildea otra): la misma variable y el mismo
+  # default que `api`. Con el deploy prearmado es la imagen de GHCR que armó
+  # GitHub Actions; si no, <proyecto>-api, el nombre que Compose le da por
+  # defecto y que el Hub guarda por release para el rollback.
+  migrate:
+    image: ${HUB_IMAGE_API:-${COMPOSE_PROJECT_NAME:?falta el nombre del proyecto de Compose}-api}
+    pull_policy: never
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}?schema=public&connection_limit=${DB_CONNECTION_LIMIT:-10}
+    entrypoint: ["./node_modules/.bin/prisma", "migrate", "deploy"]
+    restart: "no"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - app-network
+
+  api:
+    build:
+      context: .
+      dockerfile: ./apps/api/Dockerfile.prod
+    # HUB_IMAGE_API la exporta el Hub cuando el workflow de deploy buildeó la
+    # imagen en GitHub Actions (ghcr.io/<org>/<repo>/api:sha-<commit>). Sin ella
+    # (local, CI o build en el VPS) rige el nombre por defecto de Compose.
+    image: ${HUB_IMAGE_API:-${COMPOSE_PROJECT_NAME:?falta el nombre del proyecto de Compose}-api}
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      PORT: "3001"
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}?schema=public&connection_limit=${DB_CONNECTION_LIMIT:-10}
+      CORS_ORIGIN: ${CORS_ORIGIN}
+      JWT_SECRET: ${JWT_SECRET}
+      GOOGLE_APPLICATION_CREDENTIALS: /app/credentials.json
+    # Sólo en 127.0.0.1: el nginx de Hestia entra por ahí. Publicado en todas las
+    # interfaces, Docker lo abre a internet salteándose el firewall.
+    ports:
+      - "127.0.0.1:${PUERTO_BACKEND:-3001}:3001"
+    volumes:
+      # En el VPS el JSON vive en shared/ (fuera de las releases). En local se
+      # puede apuntar a otro archivo con FIREBASE_CREDENTIALS_FILE.
+      - ${FIREBASE_CREDENTIALS_FILE:-../../shared/firebase-credentials.json}:/app/credentials.json:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    networks:
+      - app-network
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          'node -e "require(''http'').get(''http://127.0.0.1:3001/health'', (r) => {process.exit(r.statusCode === 200 ? 0 : 1)}).on(''error'', () => process.exit(1))"',
+        ]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 20s
+
+  web:
+    build:
+      context: .
+      dockerfile: ./apps/web/Dockerfile.prod
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL}
+        NEXT_PUBLIC_FIREBASE_API_KEY: ${NEXT_PUBLIC_FIREBASE_API_KEY:-}
+        NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: ${NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN:-}
+        NEXT_PUBLIC_FIREBASE_PROJECT_ID: ${NEXT_PUBLIC_FIREBASE_PROJECT_ID:-}
+        NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET: ${NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET:-}
+        NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID: ${NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID:-}
+        NEXT_PUBLIC_FIREBASE_APP_ID: ${NEXT_PUBLIC_FIREBASE_APP_ID:-}
+    # Igual que `api`: HUB_IMAGE_WEB la pone el Hub en el deploy prearmado.
+    image: ${HUB_IMAGE_WEB:-${COMPOSE_PROJECT_NAME:?falta el nombre del proyecto de Compose}-web}
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      HOSTNAME: "0.0.0.0"
+      PORT: "3000"
+    ports:
+      - "127.0.0.1:${PUERTO_FRONTEND:-3000}:3000"
+    depends_on:
+      api:
+        condition: service_healthy
+    networks:
+      - app-network
+    healthcheck:
+      # /health es una ruta de Next que siempre da 200 (la home puede redirigir).
+      test:
+        [
+          "CMD-SHELL",
+          'node -e "require(''http'').get(''http://127.0.0.1:3000/health'', (r) => {process.exit(r.statusCode === 200 ? 0 : 1)}).on(''error'', () => process.exit(1))"',
+        ]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  postgres_data:
+    driver: local
+
+networks:
+  app-network:
+    driver: bridge

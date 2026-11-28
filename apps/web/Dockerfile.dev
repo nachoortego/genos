@@ -1,0 +1,18 @@
+FROM node:24-alpine
+
+WORKDIR /app
+
+RUN corepack enable
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
+COPY apps/web/package.json ./apps/web/
+COPY packages/types/package.json ./packages/types/
+# Mismo cache mount del store de pnpm que los Dockerfile.prod.
+RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
+    pnpm install --frozen-lockfile --store-dir /pnpm/store --filter "@boilerplate/web..."
+
+COPY . .
+
+WORKDIR /app/apps/web
+
+EXPOSE 3000
+CMD ["pnpm", "exec", "next", "dev", "-H", "0.0.0.0"]

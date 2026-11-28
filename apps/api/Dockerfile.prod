@@ -1,0 +1,45 @@
+FROM node:24-alpine AS base
+WORKDIR /app
+RUN corepack enable
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
+COPY apps/api/package.json ./apps/api/
+COPY packages/types/package.json ./packages/types/
+
+FROM base AS build
+# El store de pnpm va en un cache mount de BuildKit con el mismo id en todos
+# los Dockerfiles (y en todos los proyectos que salen de este template): en el
+# VPS un paquete ya bajado no se vuelve a bajar y el store no queda dentro de
+# ninguna imagen. Si cambiás el id, se pierde lo compartido.
+RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
+    pnpm install --frozen-lockfile --store-dir /pnpm/store --filter "@boilerplate/api..."
+COPY . .
+WORKDIR /app/apps/api
+RUN pnpm exec prisma generate && pnpm exec nest build
+
+# Dependencias de producción en una etapa aparte que sólo depende de los
+# manifests y del schema: un cambio de código no la invalida, y corre en
+# paralelo con `build`.
+FROM base AS prod-deps
+COPY apps/api/prisma/schema.prisma ./apps/api/prisma/
+RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
+    pnpm install --frozen-lockfile --prod --store-dir /pnpm/store --filter @boilerplate/api && \
+    cd apps/api && pnpm exec prisma generate
+
+FROM node:24-alpine AS runner
+WORKDIR /app
+ENV NODE_ENV=production \
+    CHECKPOINT_DISABLE=1
+RUN addgroup -g 1001 nodejs && \
+    adduser -S -u 1001 -G nodejs nestjs
+
+COPY --from=prod-deps /app/node_modules ./node_modules
+COPY --from=prod-deps /app/apps/api/node_modules ./apps/api/node_modules
+COPY apps/api/package.json ./apps/api/
+COPY apps/api/prisma ./apps/api/prisma
+COPY --from=build /app/apps/api/dist ./apps/api/dist
+COPY --chmod=755 apps/api/docker-entrypoint.sh /docker-entrypoint.sh
+
+WORKDIR /app/apps/api
+USER nestjs
+EXPOSE 3001
+ENTRYPOINT ["/docker-entrypoint.sh"]

@@ -1,0 +1,64 @@
+# Dependabot: un PR mensual agrupado (menos PRs = menos minutos de CI). Ver "Dependencias" en AGENTS.md.
+# Los grupos sólo juntan minor y patch; los major llegan como PRs individuales.
+# El orden importa: una dependencia cae en el primer grupo que la matchea.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: "/" # workspace pnpm: se resuelve con el pnpm-lock.yaml de la raíz
+    target-branch: main
+    schedule:
+      interval: monthly
+      timezone: America/Argentina/Buenos_Aires
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: "chore(deps)"
+    groups:
+      nestjs:
+        patterns: ["@nestjs/*"]
+        update-types: [minor, patch]
+      next-react:
+        patterns: ["next", "react", "react-dom", "@types/react", "@types/react-dom"]
+        update-types: [minor, patch]
+      prisma:
+        patterns: ["prisma", "@prisma/*"]
+        update-types: [minor, patch]
+      firebase:
+        patterns: ["firebase", "firebase-admin"]
+        update-types: [minor, patch]
+      minor-patch:
+        patterns: ["*"]
+        update-types: [minor, patch]
+
+  - package-ecosystem: docker
+    directory: /apps/api
+    target-branch: main
+    schedule:
+      interval: monthly
+      timezone: America/Argentina/Buenos_Aires
+    commit-message:
+      prefix: "chore(deps)"
+
+  - package-ecosystem: docker
+    directory: /apps/web
+    target-branch: main
+    schedule:
+      interval: monthly
+      timezone: America/Argentina/Buenos_Aires
+    commit-message:
+      prefix: "chore(deps)"
+
+  - package-ecosystem: github-actions
+    directory: "/"
+    target-branch: main
+    schedule:
+      interval: monthly
+      timezone: America/Argentina/Buenos_Aires
+    commit-message:
+      prefix: "chore(deps)"
+    ignore:
+      # El CI reutilizable de la org se usa en @main y está en un repo privado al
+      # que Dependabot no accede: si no se ignora, sus jobs fallan.
+      - dependency-name: "Lambda-Works/.github/.github/workflows/ci.yml"
+    groups:
+      github-actions:
+        patterns: ["*"]

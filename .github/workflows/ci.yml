@@ -1,0 +1,113 @@
+name: CI
+
+# Minutos de Actions (plan Free: 2.000/mes). Corre sólo en el PR de release a main
+# (hotfixes incluidos, que también pasan por develop -> main) o a mano. Los cambios
+# en develop se prueban en local y el deploy a dev ya falla si no compila.
+# El build de Docker sólo corre si el release toca algo que lo afecta.
+on:
+  pull_request:
+    branches: [main]
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  changes:
+    name: Qué cambió
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      docker: ${{ steps.filter.outputs.docker }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        id: filter
+        with:
+          filters: |
+            docker:
+              - '**/Dockerfile*'
+              - '.dockerignore'
+              - 'docker-compose*.yml'
+              - 'package.json'
+              - 'pnpm-lock.yaml'
+              - 'pnpm-workspace.yaml'
+              - 'apps/*/package.json'
+              - 'packages/*/package.json'
+              - 'apps/api/prisma/**'
+              - '.env.example'
+              - '.github/workflows/ci.yml'
+
+  typecheck:
+    name: Quality
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Generate Prisma client
+        run: pnpm --filter @boilerplate/api exec prisma generate
+
+      - name: Format
+        run: pnpm fmt:check
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Test
+        run: pnpm test
+
+      - name: Build apps
+        run: pnpm build:apps
+        env:
+          NEXT_PUBLIC_API_URL: http://localhost:3001
+
+  build:
+    name: Docker build
+    needs: changes
+    if: needs.changes.outputs.docker == 'true' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Prepare env
+        run: cp .env.example .env
+
+      - name: Compose con imágenes prearmadas
+        # El Hub exporta HUB_IMAGE_* en el deploy: tienen que reemplazar el nombre
+        # por defecto de las imágenes (api, migrate y web).
+        run: |
+          out=$(HUB_IMAGE_API=ghcr.io/x/y/api:sha-1 HUB_IMAGE_WEB=ghcr.io/x/y/web:sha-1 \
+            docker compose -p x-dev -f docker-compose.prod.yml config --images)
+          echo "$out"
+          test "$(echo "$out" | grep -c '^ghcr.io/x/y/api:sha-1$')" -ge 1
+          echo "$out" | grep -qx 'ghcr.io/x/y/web:sha-1'
+          if echo "$out" | grep -q '^x-dev-'; then echo 'quedó un nombre por defecto'; exit 1; fi
+
+      - name: Build production images
+        run: docker compose -f docker-compose.prod.yml build

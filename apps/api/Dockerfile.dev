@@ -1,0 +1,21 @@
+FROM node:24-alpine
+
+WORKDIR /app
+
+RUN corepack enable
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
+COPY apps/api/package.json ./apps/api/
+COPY packages/types/package.json ./packages/types/
+# Mismo cache mount del store de pnpm que los Dockerfile.prod.
+RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
+    pnpm install --frozen-lockfile --store-dir /pnpm/store --filter "@boilerplate/api..."
+
+COPY . .
+
+WORKDIR /app/apps/api
+
+RUN pnpm exec prisma generate
+
+EXPOSE 3001
+# El seed (usuarios del login demo) es idempotente y sólo para dev.
+CMD ["sh", "-c", "pnpm exec prisma migrate deploy && pnpm exec prisma db seed && pnpm exec nest start --watch"]

@@ -1,0 +1,17 @@
+# Escaneo de secretos (MAX-313) con el CI reutilizable de la org.
+# Este repo tiene un CI propio (ci.yml) con pasos que el reutilizable no cubre, asi que
+# solo se agrega el job de gitleaks.
+name: Gitleaks
+
+on:
+  pull_request:
+    branches: [develop, main, master]
+
+permissions:
+  contents: read
+
+jobs:
+  gitleaks:
+    uses: Lambda-Works/.github/.github/workflows/ci.yml@main
+    with:
+      only-gitleaks: true
