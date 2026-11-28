@@ -4,6 +4,7 @@ import { ConfigModule } from "@nestjs/config";
 import { ThrottlerGuard, ThrottlerModule } from "@nestjs/throttler";
 import { PrismaModule } from "./prisma/prisma.module";
 import { AuthModule } from "./modules/auth/auth.module";
+import { CamposModule } from "./modules/campos/campos.module";
 import { HealthController } from "./health.controller";
 
 @Module({
@@ -17,6 +18,7 @@ import { HealthController } from "./health.controller";
     }),
     PrismaModule,
     AuthModule,
+    CamposModule,
   ],
   controllers: [HealthController],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],

@@ -20,8 +20,48 @@ model User {
   firebaseUid String?  @unique @map("firebase_uid")
   name        String?
   role        String   @default("user")
+  campos      Campo[]
   createdAt   DateTime @default(now()) @map("created_at")
   updatedAt   DateTime @updatedAt @map("updated_at")
 
   @@map("users")
+}
+
+// Época de siembra del campo. RECSO la codifica en el dígito del código de
+// ensayo (ver docs/plan-v0-seleccion-soja.md, sección 1).
+enum Epoca {
+  primera
+  segunda
+}
+
+// Campo de un usuario. Privado: sólo lo ve y lo edita quien lo cargó, y nunca
+// sale a servicios externos.
+model Campo {
+  id        String       @id @default(cuid())
+  userId    String       @map("user_id")
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  nombre    String
+  lat       Float
+  lon       Float
+  rindes    RindeCampo[]
+  createdAt DateTime     @default(now()) @map("created_at")
+  updatedAt DateTime     @updatedAt @map("updated_at")
+
+  @@index([userId])
+  @@map("campos")
+}
+
+// Rinde propio del campo en una campaña y época. Un año no cosechado
+// simplemente no se carga.
+model RindeCampo {
+  id        String @id @default(cuid())
+  campoId   String @map("campo_id")
+  campo     Campo  @relation(fields: [campoId], references: [id], onDelete: Cascade)
+  // Formato de SoyVAR: "2023/24".
+  campana   String
+  epoca     Epoca
+  rindeKgHa Int    @map("rinde_kg_ha")
+
+  @@unique([campoId, campana, epoca])
+  @@map("rindes_campo")
 }
