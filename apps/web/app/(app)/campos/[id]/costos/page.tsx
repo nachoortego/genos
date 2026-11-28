@@ -267,8 +267,7 @@ export default function CostosPage() {
           <h2 className="text-xl leading-6 font-bold tracking-[-0.025em]">Precio por cultivar</h2>
           <p className="mt-1.5 max-w-[68ch] text-sm leading-5 text-ink-muted">
             Si cargás el precio de un cultivar, se usa en lugar de la referencia. La lista muestra
-            los cultivares del resultado con tus ajustes; la de Campo Simple se suma cuando esté el
-            archivo.
+            los cultivares del resultado con tus ajustes.
           </p>
         </div>
 

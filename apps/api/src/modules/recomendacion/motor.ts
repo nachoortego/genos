@@ -400,6 +400,10 @@ export function recomendar(entrada: EntradaMotor): RespuestaRecomendacion | null
     x0,
     grupos,
     avisos,
+    campanasDisponibles: ultimasCampanas(
+      entrada.ensayos.filter((e) => e.epoca === epoca),
+      Infinity,
+    ),
     versionDatos: entrada.versionDatos,
     fuente: FUENTE,
   };

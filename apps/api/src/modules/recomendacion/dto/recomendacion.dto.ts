@@ -5,6 +5,7 @@ import {
   ArrayMinSize,
   IsArray,
   IsIn,
+  IsInt,
   IsNumber,
   IsString,
   Max,
@@ -17,8 +18,10 @@ import type { CampanasAUsar, ElegirPor, Epoca, GrupoMadurez } from "@boilerplate
 export const GRUPOS: GrupoMadurez[] = ["3c", "3L", "4c", "4L", "5c", "5L", "6c", "6L", "7-8"];
 
 export class AjustesDto {
-  @ApiProperty({ enum: [5, 7, 10, 12, 15] })
-  @IsIn([5, 7, 10, 12, 15])
+  @ApiProperty({ example: 5, description: "Últimas N campañas con ensayos (1 a 30)." })
+  @IsInt({ message: "Las campañas van en un número entero." })
+  @Min(1, { message: "Usá al menos una campaña." })
+  @Max(30, { message: "Se pueden usar hasta 30 campañas." })
   campanas: CampanasAUsar;
 
   @ApiProperty({ example: 150 })

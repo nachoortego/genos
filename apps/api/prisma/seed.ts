@@ -24,11 +24,11 @@ type CampoDemo = {
 
 const DEMO_CAMPOS: CampoDemo[] = [
   {
-    id: "demo-rio-cuarto",
+    id: "demo-nueve-de-julio",
     email: "user@user.com",
-    nombre: "Río Cuarto sur",
-    lat: -33.24,
-    lon: -64.31,
+    nombre: "9 de Julio, lote bajo",
+    lat: -35.44,
+    lon: -60.88,
     rindes: [
       ["2025/26", "primera", 3350],
       ["2024/25", "primera", 3180],
@@ -37,14 +37,15 @@ const DEMO_CAMPOS: CampoDemo[] = [
     ],
   },
   {
-    id: "demo-saenz-pena",
+    id: "demo-casilda",
     email: "user@user.com",
-    nombre: "Sáenz Peña, lote alto",
-    lat: -26.81,
-    lon: -60.41,
+    nombre: "Casilda, lote alto",
+    lat: -33.04,
+    lon: -61.17,
     rindes: [
-      ["2024/25", "primera", 2650],
-      ["2023/24", "primera", 2480],
+      ["2024/25", "primera", 3650],
+      ["2023/24", "primera", 3480],
+      ["2024/25", "segunda", 2700],
     ],
   },
   {
@@ -79,6 +80,10 @@ const DEMO_CAMPOS: CampoDemo[] = [
   },
 ];
 
+// Campos demo que quedaron fuera de la región de la v0 (Santa Fe y Buenos Aires):
+// se borran de las bases de dev que los tengan.
+const DEMO_RETIRADOS = ["demo-rio-cuarto", "demo-saenz-pena"];
+
 async function main() {
   if (process.env.NODE_ENV === "production") {
     console.log("Seed omitido: NODE_ENV=production.");
@@ -95,6 +100,7 @@ async function main() {
         create: { ...demo, password },
       });
     }
+    await prisma.campo.deleteMany({ where: { id: { in: DEMO_RETIRADOS } } });
     for (const c of DEMO_CAMPOS) {
       const owner = await prisma.user.findUniqueOrThrow({ where: { email: c.email } });
       const datos = { nombre: c.nombre, lat: c.lat, lon: c.lon };

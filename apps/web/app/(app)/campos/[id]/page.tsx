@@ -1,9 +1,10 @@
 "use client";
 
+import { useRef } from "react";
 import Link from "next/link";
 import { Database } from "lucide-react";
-import type { CampanasAUsar, ElegirPor, GrupoMadurez } from "@boilerplate/types";
-import { fmtEntero, fmtKgHa } from "@/lib/formato";
+import type { ElegirPor, GrupoMadurez } from "@boilerplate/types";
+import { fmtCampana, fmtEntero, fmtKgHa } from "@/lib/formato";
 import { GRUPOS, nombreGrupoCorto } from "@/lib/gm";
 import { kgSemillaHa } from "@/lib/costos";
 import { useCostos } from "@/lib/costos-contexto";
@@ -14,7 +15,6 @@ import { Segmented } from "@/components/ui/segmented";
 import { ResultadoGrupoView } from "@/components/resultado-grupo";
 import { Cargando, ErrorRemoto } from "@/components/estado";
 
-const CAMPANAS: CampanasAUsar[] = [5, 7, 10, 12, 15];
 const ELEGIR: { valor: ElegirPor; texto: string }[] = [
   { valor: "ambos", texto: "Rinde y margen" },
   { valor: "rinde", texto: "Rinde" },
@@ -42,6 +42,15 @@ export default function QueSembrarPage() {
   const gruposEnResultado = resultado?.grupos.map((g) => g.grupoMadurez) ?? [];
   const gmActivo = gruposEnResultado.includes(gmVisible) ? gmVisible : gruposEnResultado[0];
   const grupoActivo = resultado?.grupos.find((g) => g.grupoMadurez === gmActivo);
+
+  // Campañas de la base para esta época. Se recuerdan mientras se recalcula,
+  // así el control no salta.
+  const disponiblesRef = useRef<string[]>([]);
+  if (resultado?.campanasDisponibles?.length)
+    disponiblesRef.current = resultado.campanasDisponibles;
+  const disponibles = disponiblesRef.current;
+  const maxCampanas = Math.max(disponibles.length, ajustes.campanas, 1);
+  const usadas = disponibles.slice(0, ajustes.campanas);
 
   const toggleGrupo = (gm: GrupoMadurez) =>
     setAjustes((a) => {
@@ -77,16 +86,44 @@ export default function QueSembrarPage() {
             valor={ajustes.elegirPor}
             onChange={(v) => setAjustes((a) => ({ ...a, elegirPor: v }))}
           />
-          <Segmented
-            nombre="campanas"
-            leyenda="Campañas"
-            opciones={CAMPANAS.map((c) => ({ valor: String(c), texto: c }))}
-            valor={String(ajustes.campanas)}
-            onChange={(v) => setAjustes((a) => ({ ...a, campanas: Number(v) as CampanasAUsar }))}
-          />
         </div>
 
         <div className="grid gap-6 sm:grid-cols-2">
+          <div className="flex flex-col gap-2">
+            <label
+              htmlFor="campanas"
+              className="flex items-baseline justify-between text-sm leading-5 font-medium"
+            >
+              Campañas
+              <output htmlFor="campanas" className="num text-base font-semibold">
+                {ajustes.campanas === 1 ? "la última" : `las últimas ${ajustes.campanas}`}
+              </output>
+            </label>
+            <input
+              id="campanas"
+              type="range"
+              min={1}
+              max={maxCampanas}
+              step={1}
+              value={Math.min(ajustes.campanas, maxCampanas)}
+              onChange={(e) => setAjustes((a) => ({ ...a, campanas: Number(e.target.value) }))}
+              className="h-10 w-full cursor-pointer accent-[var(--brand-verde)]"
+              aria-describedby="campanas-help"
+            />
+            <span id="campanas-help" className="text-[13px] leading-[18px] text-ink-muted">
+              {usadas.length ? (
+                <>
+                  Con ensayos en la base:{" "}
+                  {usadas.length === 1
+                    ? fmtCampana(usadas[0])
+                    : `de ${fmtCampana(usadas[usadas.length - 1])} a ${fmtCampana(usadas[0])}`}
+                  {disponibles.length ? ` (hay ${disponibles.length} en total)` : null}.
+                </>
+              ) : (
+                "Cuenta sólo campañas con ensayos, no años de calendario."
+              )}
+            </span>
+          </div>
           <div className="flex flex-col gap-2">
             <label
               htmlFor="radio"

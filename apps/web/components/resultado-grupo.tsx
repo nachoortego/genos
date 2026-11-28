@@ -179,7 +179,8 @@ function TablaCultivares({
                     {(elegido || c.noDistinguibleDelPrimero || c.extrapolacion) && (
                       <div className="mt-1 flex flex-wrap gap-1.5 pl-8">
                         {elegido && <Badge variant="accent">Recomendado</Badge>}
-                        {c.noDistinguibleDelPrimero && (
+                        {/* El recomendado es el primero: no tiene sentido compararlo consigo mismo. */}
+                        {!elegido && c.noDistinguibleDelPrimero && (
                           <Badge variant="outline">No se distingue del primero</Badge>
                         )}
                         {c.extrapolacion && (
@@ -303,7 +304,8 @@ export function ResultadoGrupoView({
     new Map(grupo.ranking.map((c) => [c.cultivar, margenDe(c.cultivar)])),
   );
   const primeroPorMargen = cambios.find((c) => c.puestoMargen === 1);
-  const enGrafico = grupo.ranking.slice(0, EN_GRAFICO);
+  // El gráfico sigue el orden de la tabla (por margen, si se elige por margen).
+  const enGrafico = ordenados.slice(0, EN_GRAFICO);
   const colores = new Map(enGrafico.map((c, i) => [c.cultivar, SERIES[i]]));
   const todos = [...grupo.ranking, ...grupo.datosInsuficientes];
   const elegido = todos.find((c) => c.cultivar === seleccionado);
@@ -326,14 +328,14 @@ export function ResultadoGrupoView({
         .{" "}
         {ordenados[0] ? (
           <>
-            Para el ambiente de tu campo rinde más{" "}
+            Para el ambiente de tu campo {elegirPor === "margen" ? "deja más margen" : "rinde más"}{" "}
             <strong className="font-semibold text-ink">{ordenados[0].cultivar}</strong>
             {ordenados.some((c) => c.noDistinguibleDelPrimero)
               ? ", aunque con estos ensayos no se distingue de los marcados abajo."
               : "."}
           </>
         ) : (
-          "Ningún cultivar llega a 5 ensayos y 2 campañas: probá con más campañas o más radio."
+          "Ningún cultivar llega a 5 ensayos en 2 campañas: probá con más campañas o más radio."
         )}
       </p>
 
@@ -429,8 +431,8 @@ export function ResultadoGrupoView({
         <div className="mt-4 flex flex-col gap-3">
           <h3 className="text-lg leading-6 font-semibold tracking-[-0.01em]">Con pocos ensayos</h3>
           <p className="max-w-[72ch] text-sm leading-5 text-ink-muted">
-            No llegan a 5 ensayos y 2 campañas cerca de tu campo, así que no entran en el orden. Se
-            muestran igual porque suelen ser los cultivares más nuevos.
+            No llegan a 5 ensayos o a 2 campañas cerca de tu campo, así que no entran en el orden.
+            Se muestran igual porque suelen ser los cultivares más nuevos.
           </p>
           <TablaCultivares
             cultivares={grupo.datosInsuficientes}
