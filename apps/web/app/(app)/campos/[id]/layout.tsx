@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { ArrowLeft, Coins, MapPin, PencilLine, Sprout } from "lucide-react";
@@ -8,10 +8,22 @@ import type { AjustesRecomendacion, Campo, Epoca, GrupoMadurez } from "@boilerpl
 import { useApi } from "@/lib/use-api";
 import { fmtCoord, fmtKgHa } from "@/lib/formato";
 import { GRUPOS_POR_DEFECTO } from "@/lib/gm";
+import { useCostos } from "@/lib/costos-contexto";
+import { useRecomendacion } from "@/lib/use-recomendacion";
 import { CampoCtx } from "@/components/campo-contexto";
 import { Cargando, ErrorRemoto } from "@/components/estado";
 import { Badge } from "@/components/ui/badge";
 import { Pestanas } from "@/components/ui/pestanas";
+
+/** Valor que se actualiza un rato después del último cambio (el slider de radio dispara muchos). */
+function useDiferido<T>(valor: T, ms: number): [T, boolean] {
+  const [diferido, setDiferido] = useState(valor);
+  useEffect(() => {
+    const t = setTimeout(() => setDiferido(valor), ms);
+    return () => clearTimeout(t);
+  }, [valor, ms]);
+  return [diferido, diferido !== valor];
+}
 
 function promedioDe(campo: Campo, epoca: Epoca) {
   const rs = campo.rindes.filter((r) => r.epoca === epoca);
@@ -22,7 +34,7 @@ function promedioDe(campo: Campo, epoca: Epoca) {
 export default function CampoLayout({ children }: { children: React.ReactNode }) {
   const { id } = useParams<{ id: string }>();
   const { remoto, recargar } = useApi<Campo>(`/campos/${id}`);
-  const [epoca, setEpoca] = useState<Epoca>("primera");
+  const [epocaElegida, setEpoca] = useState<Epoca>("primera");
   const [ajustes, setAjustesState] = useState<AjustesRecomendacion>({
     campanas: 5,
     radioKm: 150,
@@ -30,6 +42,31 @@ export default function CampoLayout({ children }: { children: React.ReactNode })
     elegirPor: "ambos",
   });
   const [gmVisible, setGmVisible] = useState<GrupoMadurez>("4c");
+  const { parametros } = useCostos();
+
+  const campoOk = remoto.estado === "ok" ? remoto.data : null;
+  const sinEpoca = (["primera", "segunda"] as Epoca[]).filter(
+    (e) => !campoOk?.rindes.some((r) => r.epoca === e),
+  );
+  const epoca: Epoca =
+    sinEpoca.includes(epocaElegida) && sinEpoca.length < 2
+      ? epocaElegida === "primera"
+        ? "segunda"
+        : "primera"
+      : epocaElegida;
+  const precio = parametros.precioSoja.usdPorT;
+  const pedido = useMemo(() => ({ epoca, ajustes, precio }), [epoca, ajustes, precio]);
+  const [pedidoDiferido, esperando] = useDiferido(pedido, 350);
+  const recomendacion = useRecomendacion(
+    campoOk && sinEpoca.length < 2 ? campoOk.id : null,
+    pedidoDiferido,
+  );
+  // Si cambian los rindes del campo (pestaña Datos), se vuelve a pedir.
+  const versionCampo = campoOk?.updatedAt;
+  const recargarRecomendacion = recomendacion.recargar;
+  useEffect(() => {
+    if (versionCampo) recargarRecomendacion();
+  }, [versionCampo, recargarRecomendacion]);
 
   const volver = (
     <Link
@@ -72,10 +109,16 @@ export default function CampoLayout({ children }: { children: React.ReactNode })
         recargar,
         epoca,
         setEpoca,
+        sinEpoca,
         ajustes,
         setAjustes: setAjustesState,
         gmVisible,
         setGmVisible,
+        recomendacion: {
+          remoto: recomendacion.remoto,
+          recargar: recomendacion.recargar,
+          calculando: esperando || recomendacion.pendiente,
+        },
       }}
     >
       <div className="flex flex-col gap-8">

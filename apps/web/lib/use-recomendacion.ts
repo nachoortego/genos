@@ -24,6 +24,8 @@ export function useRecomendacion(campoId: string | null, pedido: PedidoWeb) {
   const { getToken } = useAuth();
   const [remoto, setRemoto] = useState<Remoto<RespuestaRecomendacion>>({ estado: "cargando" });
   const [intento, setIntento] = useState(0);
+  // true mientras hay un pedido en curso; el resultado anterior sigue a la vista.
+  const [pendiente, setPendiente] = useState(false);
   const clave = JSON.stringify(pedido);
 
   useEffect(() => {
@@ -36,6 +38,7 @@ export function useRecomendacion(campoId: string | null, pedido: PedidoWeb) {
       ajustes: p.ajustes,
       precioSoja: { usdPorT: p.precio, fuente: "Ingresado por el usuario", fecha: "" },
     };
+    setPendiente(true);
     (async () => {
       try {
         const token = (await getToken()) ?? undefined;
@@ -53,6 +56,8 @@ export function useRecomendacion(campoId: string | null, pedido: PedidoWeb) {
             status: error instanceof ApiError ? error.status : undefined,
           });
         }
+      } finally {
+        if (vigente) setPendiente(false);
       }
     })();
     return () => {
@@ -61,5 +66,5 @@ export function useRecomendacion(campoId: string | null, pedido: PedidoWeb) {
   }, [campoId, clave, getToken, intento]);
 
   const recargar = useCallback(() => setIntento((n) => n + 1), []);
-  return { remoto, recargar };
+  return { remoto, recargar, pendiente };
 }

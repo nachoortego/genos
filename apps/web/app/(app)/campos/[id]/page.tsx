@@ -1,12 +1,10 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { FlaskConical } from "lucide-react";
-import type { CampanasAUsar, ElegirPor, Epoca, GrupoMadurez } from "@boilerplate/types";
+import { Database } from "lucide-react";
+import type { CampanasAUsar, ElegirPor, GrupoMadurez } from "@boilerplate/types";
 import { fmtEntero, fmtKgHa } from "@/lib/formato";
 import { GRUPOS, nombreGrupoCorto } from "@/lib/gm";
-import { simularRecomendacion } from "@/lib/simulacion";
 import { kgSemillaHa } from "@/lib/costos";
 import { useCostos } from "@/lib/costos-contexto";
 import { useCampo } from "@/components/campo-contexto";
@@ -14,6 +12,7 @@ import { Alert } from "@/components/ui/alert";
 import { Card } from "@/components/ui/card";
 import { Segmented } from "@/components/ui/segmented";
 import { ResultadoGrupoView } from "@/components/resultado-grupo";
+import { Cargando, ErrorRemoto } from "@/components/estado";
 
 const CAMPANAS: CampanasAUsar[] = [5, 7, 10, 12, 15];
 const ELEGIR: { valor: ElegirPor; texto: string }[] = [
@@ -23,46 +22,22 @@ const ELEGIR: { valor: ElegirPor; texto: string }[] = [
 ];
 const TIPO = { fiscalizada: "fiscalizada", uso_propio: "de uso propio" } as const;
 
-/** Valor que se actualiza un rato después del último cambio. */
-function useDiferido<T>(valor: T, ms: number): [T, boolean] {
-  const [diferido, setDiferido] = useState(valor);
-  useEffect(() => {
-    const t = setTimeout(() => setDiferido(valor), ms);
-    return () => clearTimeout(t);
-  }, [valor, ms]);
-  return [diferido, diferido !== valor];
-}
-
 export default function QueSembrarPage() {
   const {
     campo,
-    epoca: epocaElegida,
+    epoca,
     setEpoca,
+    sinEpoca,
     ajustes,
     setAjustes,
     gmVisible,
     setGmVisible,
+    recomendacion,
   } = useCampo();
   const { parametros } = useCostos();
-
-  const sinEpoca = (["primera", "segunda"] as Epoca[]).filter(
-    (e) => !campo.rindes.some((r) => r.epoca === e),
-  );
-  const epoca: Epoca =
-    sinEpoca.includes(epocaElegida) && sinEpoca.length < 2
-      ? epocaElegida === "primera"
-        ? "segunda"
-        : "primera"
-      : epocaElegida;
-
-  const pedido = useMemo(() => ({ epoca, ajustes }), [epoca, ajustes]);
-  const [pedidoDiferido, calculando] = useDiferido(pedido, 350);
   const precio = parametros.precioSoja.usdPorT;
-
-  const resultado = useMemo(
-    () => simularRecomendacion(campo, pedidoDiferido.epoca, pedidoDiferido.ajustes, precio),
-    [campo, pedidoDiferido, precio],
-  );
+  const { remoto, recargar, calculando } = recomendacion;
+  const resultado = remoto.estado === "ok" ? remoto.data : null;
 
   const gruposEnResultado = resultado?.grupos.map((g) => g.grupoMadurez) ?? [];
   const gmActivo = gruposEnResultado.includes(gmVisible) ? gmVisible : gruposEnResultado[0];
@@ -193,8 +168,19 @@ export default function QueSembrarPage() {
             {resultado && (
               <p className="mt-1.5 text-[15px] text-ink-muted">
                 Ambiente de tu campo:{" "}
-                <span className="num font-medium text-ink">{fmtKgHa(resultado.x0.kgHa)}</span>,
-                promedio de tus rindes de {resultado.epoca}.
+                <span className="num font-medium text-ink">{fmtKgHa(resultado.x0.kgHa)}</span>
+                {resultado.x0.metodo === "emparejado_por_campana" ? (
+                  <>
+                    , comparando cada campaña tuya de {resultado.epoca} con los ensayos cercanos de
+                    esa campaña. El promedio simple de tus rindes es{" "}
+                    <span className="num">{fmtKgHa(resultado.x0.promedioSimpleKgHa)}</span>.
+                  </>
+                ) : (
+                  <>
+                    , promedio de tus rindes de {resultado.epoca}: ninguna campaña tuya coincide con
+                    ensayos cercanos.
+                  </>
+                )}
               </p>
             )}
           </div>
@@ -206,17 +192,24 @@ export default function QueSembrarPage() {
           </span>
         </div>
 
-        <Alert variant="warning" title="Resultados simulados">
-          Todavía no hay ensayos de RECSO cargados. Los ensayos, los cultivares y los rindes de esta
-          pantalla son inventados para mostrar cómo se va a ver: no los uses para decidir.
-        </Alert>
-
-        {!resultado ? (
+        {sinEpoca.length === 2 ? (
           <Alert variant="info" title="Este campo no tiene rindes cargados">
             Cargá al menos un rinde de primera o de segunda en Datos del campo para ubicar el
             ambiente.
           </Alert>
-        ) : (
+        ) : remoto.estado === "cargando" ? (
+          <Cargando filas={4} etiqueta="Buscando ensayos cercanos" />
+        ) : remoto.estado === "error" && remoto.status === 422 ? (
+          <Alert variant="info" title={`Este campo no tiene rindes de ${epoca}`}>
+            Cargá los rindes de {epoca} en Datos del campo o elegí la otra época.
+          </Alert>
+        ) : remoto.estado === "error" ? (
+          <ErrorRemoto
+            titulo="No pudimos calcular la recomendación"
+            mensaje={remoto.mensaje}
+            onReintentar={recargar}
+          />
+        ) : !resultado ? null : (
           <div
             className={`flex flex-col gap-6 transition-[opacity,filter] duration-300 ${calculando ? "opacity-50 blur-[1px]" : ""}`}
           >
@@ -248,19 +241,19 @@ export default function QueSembrarPage() {
 
             {grupoActivo && (
               <ResultadoGrupoView
-                key={`${grupoActivo.grupoMadurez}-${pedidoDiferido.epoca}`}
+                key={`${grupoActivo.grupoMadurez}-${resultado.epoca}`}
                 grupo={grupoActivo}
                 x0={resultado.x0.kgHa}
-                elegirPor={pedidoDiferido.ajustes.elegirPor}
+                elegirPor={resultado.ajustes.elegirPor}
                 epoca={resultado.epoca}
                 costos={parametros}
               />
             )}
 
             <p className="flex items-start gap-2 text-xs leading-4 text-ink-muted">
-              <FlaskConical strokeWidth={1.75} className="size-4 shrink-0" aria-hidden />
-              Fuente prevista: {resultado.fuente}. Datos: {resultado.versionDatos}. No prometemos
-              rindes: el resultado muestra lo que rindieron los cultivares en ensayos cercanos.
+              <Database strokeWidth={1.75} className="size-4 shrink-0" aria-hidden />
+              Fuente: {resultado.fuente}. Datos: {resultado.versionDatos}. No prometemos rindes: el
+              resultado muestra lo que rindieron los cultivares en ensayos cercanos.
             </p>
           </div>
         )}

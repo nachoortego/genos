@@ -316,7 +316,14 @@ export function ResultadoGrupoView({
   return (
     <section className="flex flex-col gap-5">
       <p className="text-[15px] leading-6 text-ink-muted">
-        {grupo.nEnsayos} ensayos en {grupo.nLocalidades} localidades.{" "}
+        {grupo.nEnsayos} ensayos en {grupo.nLocalidades} localidades
+        {grupo.campanasUsadas?.length ? (
+          <>
+            , de las campañas{" "}
+            <span className="num text-ink">{grupo.campanasUsadas.map(fmtCampana).join(", ")}</span>
+          </>
+        ) : null}
+        .{" "}
         {ordenados[0] ? (
           <>
             Para el ambiente de tu campo rinde más{" "}

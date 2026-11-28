@@ -13,8 +13,6 @@ import {
 } from "@/lib/costos";
 import { useCostos } from "@/lib/costos-contexto";
 import { fmtDecimal, fmtEntero, parseNumero } from "@/lib/formato";
-import { cultivaresSimulados } from "@/lib/simulacion";
-import { GRUPOS } from "@/lib/gm";
 import { useCampo } from "@/components/campo-contexto";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -83,7 +81,7 @@ function Dato({ valor, texto }: { valor: string; texto: string }) {
 }
 
 export default function CostosPage() {
-  const { ajustes, epoca } = useCampo();
+  const { epoca, recomendacion } = useCampo();
   const { estado, set, restablecer, parametros } = useCostos();
   const [version, setVersion] = useState(0);
   const [nuevo, setNuevo] = useState({
@@ -97,7 +95,17 @@ export default function CostosPage() {
   const kgHa = kgSemillaHa(estado.siembra);
   const referencia = (e: Epoca) =>
     costoSemilla("", e, { ...parametros, preciosPorCultivar: {}, tipoSemilla: "fiscalizada" });
-  const cultivares = cultivaresSimulados(GRUPOS.filter((g) => ajustes.gruposMadurez.includes(g)));
+  // Los cultivares del resultado con los ajustes actuales, en orden alfabético.
+  const cultivares =
+    recomendacion.remoto.estado === "ok"
+      ? [
+          ...new Set(
+            recomendacion.remoto.data.grupos.flatMap((g) =>
+              [...g.ranking, ...g.datosInsuficientes].map((c) => c.cultivar),
+            ),
+          ),
+        ].toSorted((a, b) => a.localeCompare(b, "es"))
+      : [];
   const conPrecio = Object.entries(estado.preciosPorCultivar);
   const valorNuevo = parseNumero(nuevo.valor);
   const nuevoValido =
@@ -258,8 +266,9 @@ export default function CostosPage() {
         <div>
           <h2 className="text-xl leading-6 font-bold tracking-[-0.025em]">Precio por cultivar</h2>
           <p className="mt-1.5 max-w-[68ch] text-sm leading-5 text-ink-muted">
-            Si cargás el precio de un cultivar, se usa en lugar de la referencia. Los cultivares son
-            los de la simulación; la lista de Campo Simple se suma cuando esté el archivo.
+            Si cargás el precio de un cultivar, se usa en lugar de la referencia. La lista muestra
+            los cultivares del resultado con tus ajustes; la de Campo Simple se suma cuando esté el
+            archivo.
           </p>
         </div>
 
@@ -312,7 +321,7 @@ export default function CostosPage() {
               onChange={(e) => setNuevo((n) => ({ ...n, cultivar: e.target.value }))}
             >
               <option value="" disabled>
-                Elegí uno
+                {cultivares.length ? "Elegí uno" : "Sin cultivares en el resultado"}
               </option>
               {cultivares.map((c) => (
                 <option key={c} value={c}>
