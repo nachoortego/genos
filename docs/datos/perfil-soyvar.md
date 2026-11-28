@@ -1,6 +1,6 @@
 # Perfil de los ensayos de SoyVAR
 
-Fuente única de la ingesta desde el 28/11/2026: `ensayos_limpios.csv`, un consolidado ya limpio de SoyVAR (RECSO, INTA–ASA). Se guarda en `data/raw/soyvar-limpio/`, que está ignorada por git, y se carga con:
+Fuente única de la ingesta desde el 28/11/2026: `ensayos_limpios.csv`, un consolidado ya limpio de SoyVAR (RECSO, INTA–ASA). Está versionado en `data/raw/soyvar-limpio/` (decisión del 28/11/2026 para la hackatón, aunque RECSO no publica licencia; cita "Fuente: RECSO (INTA–ASA), SoyVAR") y se carga con:
 
 ```bash
 docker compose exec api pnpm db:ingesta

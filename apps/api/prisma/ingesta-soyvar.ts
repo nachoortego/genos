@@ -1,6 +1,5 @@
 // Ingesta de los ensayos de SoyVAR (RECSO, INTA–ASA) desde los CSV
-// "ensayos_limpios" en data/raw/soyvar-limpio/ (ignorado por git: RECSO no
-// publica licencia). Es idempotente: la base queda igual a los archivos, y los
+// "ensayos_limpios" en data/raw/soyvar-limpio/ (versionado en git). Es idempotente: la base queda igual a los archivos, y los
 // ensayos de SoyVAR que ya no estén en ningún archivo se borran.
 //
 //   docker compose exec api pnpm db:ingesta [carpeta]

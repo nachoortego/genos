@@ -68,7 +68,7 @@ model RindeCampo {
 
 // ── Ensayos comparativos de RECSO (INTA–ASA), publicados en SoyVAR ──────────
 // Son datos públicos y los carga la ingesta (prisma/ingesta-soyvar.ts) desde
-// data/raw/soyvar-limpio/*.csv, que no se commitea. Ver docs/datos/perfil-soyvar.md.
+// data/raw/soyvar-limpio/*.csv, versionado en git. Ver docs/datos/perfil-soyvar.md.
 
 // Localidad tal como la nombra SoyVAR. Las coordenadas se completan en la
 // geocodificación (fase 2 del plan): hasta entonces quedan vacías.

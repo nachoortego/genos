@@ -48,5 +48,7 @@ lefthook-local.yml
 # Firebase (opcional)
 firebase-credentials.json
 
-# Datos crudos de SoyVAR (RECSO no publica licencia: no se commitean)
-data/raw/
+# Datos crudos de SoyVAR. El consolidado limpio sí se commitea (decisión del
+# 28/11/2026 para la hackatón, con el repo público); los crudos no.
+data/raw/*
+!data/raw/soyvar-limpio/
