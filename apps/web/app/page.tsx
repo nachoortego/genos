@@ -1,12 +1,13 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
 import { AuthError, useAuth } from "@/lib/auth-context";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Field } from "@/components/ui/field";
+import { Alert } from "@/components/ui/alert";
+import { Logotipo } from "@/components/logo";
 
 type View = "login" | "signup" | "reset";
 
@@ -16,8 +17,61 @@ const TITLES: Record<View, string> = {
   reset: "Recuperar contraseña",
 };
 
+const SUBMIT: Record<View, string> = {
+  login: "Ingresar",
+  signup: "Crear cuenta",
+  reset: "Enviar mail",
+};
+
+// Tres rectas que se cruzan: la idea de Genos en una figura. El orden de los
+// cultivares cambia según el ambiente. Es decorativa, no son datos.
+function Rectas() {
+  return (
+    <svg viewBox="0 0 320 160" className="w-full max-w-[360px]" aria-hidden>
+      <line x1="0" y1="150" x2="320" y2="150" stroke="var(--brand-vaina)" strokeOpacity=".35" />
+      <line x1="10" y1="112" x2="310" y2="40" stroke="var(--brand-vaina)" strokeWidth="2" />
+      <line x1="10" y1="132" x2="310" y2="22" stroke="var(--brand-verde-claro)" strokeWidth="2" />
+      <line
+        x1="10"
+        y1="100"
+        x2="310"
+        y2="62"
+        stroke="var(--brand-crema)"
+        strokeOpacity=".6"
+        strokeWidth="2"
+      />
+      <line x1="150" y1="8" x2="150" y2="150" stroke="var(--brand-amarilla)" strokeWidth="1.5" />
+      <circle
+        cx="150"
+        cy="78.4"
+        r="5"
+        fill="var(--brand-vaina)"
+        stroke="var(--brand-monte)"
+        strokeWidth="2"
+      />
+      <circle
+        cx="150"
+        cy="80.7"
+        r="5"
+        fill="var(--brand-verde-claro)"
+        stroke="var(--brand-monte)"
+        strokeWidth="2"
+      />
+      <circle
+        cx="150"
+        cy="82.3"
+        r="5"
+        fill="var(--brand-crema)"
+        stroke="var(--brand-monte)"
+        strokeWidth="2"
+      />
+    </svg>
+  );
+}
+
 export default function HomePage() {
-  const { user, loading, mode, login, signUp, resetPassword, logout } = useAuth();
+  const router = useRouter();
+  const { user, loading, mode, login, signUp, resetPassword } = useAuth();
   const [view, setView] = useState<View>("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -25,27 +79,11 @@ export default function HomePage() {
   const [notice, setNotice] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
-  if (loading) return null;
+  useEffect(() => {
+    if (user) router.replace("/campos");
+  }, [user, router]);
 
-  if (user) {
-    return (
-      <main className="flex min-h-screen items-center justify-center p-4">
-        <Card className="w-full max-w-sm">
-          <CardHeader>
-            <CardTitle>Sesión iniciada</CardTitle>
-            <CardDescription>
-              {user.email} ({user.role})
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Button variant="secondary" className="w-full" onClick={logout}>
-              Salir
-            </Button>
-          </CardContent>
-        </Card>
-      </main>
-    );
-  }
+  if (loading || user) return null;
 
   const goTo = (next: View) => {
     setView(next);
@@ -81,22 +119,34 @@ export default function HomePage() {
   };
 
   return (
-    <main className="flex min-h-screen items-center justify-center p-4">
-      <Card className="w-full max-w-sm">
-        <CardHeader>
-          <CardTitle>{TITLES[view]}</CardTitle>
+    <main className="grid min-h-dvh lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+      <section className="flex flex-col justify-between gap-12 bg-[var(--brand-monte)] px-6 py-10 text-[var(--brand-crema)] sm:px-10 lg:px-16 lg:py-14">
+        <Logotipo height={36} negativo />
+        <div className="max-w-[34rem]">
+          <h1 className="text-[36px] leading-[42px] font-semibold tracking-[-0.02em] sm:text-[48px] sm:leading-[54px] sm:tracking-[-0.025em]">
+            El cultivar para tu campo, con los ensayos que tiene cerca.
+          </h1>
+          <p className="mt-6 max-w-[30rem] text-lg leading-7 opacity-85">
+            Genos ordena los cultivares de soja según cómo rindieron en los ensayos de RECSO
+            cercanos, en ambientes como el tuyo. Cada número muestra de qué ensayos sale.
+          </p>
+        </div>
+        <Rectas />
+      </section>
+
+      <section className="flex items-center justify-center px-6 py-12 sm:px-10">
+        <div className="w-full max-w-sm">
+          <h2 className="text-[28px] leading-[34px] font-semibold tracking-[-0.015em]">
+            {TITLES[view]}
+          </h2>
           {mode === "demo" && (
-            <CardDescription>
-              Modo demo (sin Firebase). Admin: admin@admin.com / admin123
-              <br />
-              User: user@user.com / user123
-            </CardDescription>
+            <p className="mt-2 text-sm leading-5 text-ink-muted">
+              Modo demo, sin Firebase. Usuarios de prueba: admin@admin.com / admin123 y
+              user@user.com / user123.
+            </p>
           )}
-        </CardHeader>
-        <CardContent>
-          <form className="flex flex-col gap-4" onSubmit={onSubmit}>
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="email">Email</Label>
+          <form className="mt-8 flex flex-col gap-5" onSubmit={onSubmit}>
+            <Field id="email" label="Email">
               <Input
                 id="email"
                 type="email"
@@ -105,10 +155,13 @@ export default function HomePage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
               />
-            </div>
+            </Field>
             {view !== "reset" && (
-              <div className="flex flex-col gap-2">
-                <Label htmlFor="password">Contraseña</Label>
+              <Field
+                id="password"
+                label="Contraseña"
+                help={view === "signup" ? "Al menos 6 caracteres." : undefined}
+              >
                 <Input
                   id="password"
                   type="password"
@@ -118,42 +171,34 @@ export default function HomePage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                 />
-              </div>
+              </Field>
             )}
-            {error && (
-              <Alert variant="destructive">
-                <AlertDescription>{error}</AlertDescription>
-              </Alert>
-            )}
-            {notice && (
-              <Alert>
-                <AlertDescription>{notice}</AlertDescription>
-              </Alert>
-            )}
+            {error && <Alert variant="danger">{error}</Alert>}
+            {notice && <Alert variant="success">{notice}</Alert>}
             <Button type="submit" className="w-full" disabled={submitting}>
-              {view === "login" ? "Ingresar" : view === "signup" ? "Crear cuenta" : "Enviar mail"}
+              {submitting ? "Un momento…" : SUBMIT[view]}
             </Button>
           </form>
           {mode === "firebase" && (
-            <div className="mt-4 flex flex-col items-center gap-1 text-sm">
+            <div className="mt-6 flex flex-col items-start gap-3 text-sm">
               {view === "login" ? (
                 <>
-                  <Button variant="link" size="sm" onClick={() => goTo("signup")}>
+                  <Button variant="link" onClick={() => goTo("signup")}>
                     Crear una cuenta
                   </Button>
-                  <Button variant="link" size="sm" onClick={() => goTo("reset")}>
+                  <Button variant="link" onClick={() => goTo("reset")}>
                     Olvidé mi contraseña
                   </Button>
                 </>
               ) : (
-                <Button variant="link" size="sm" onClick={() => goTo("login")}>
+                <Button variant="link" onClick={() => goTo("login")}>
                   Volver a ingresar
                 </Button>
               )}
             </div>
           )}
-        </CardContent>
-      </Card>
+        </div>
+      </section>
     </main>
   );
 }
