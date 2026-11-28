@@ -20,6 +20,20 @@ describe("FirebaseService.onModuleInit", () => {
     assert.throws(() => new FirebaseService().onModuleInit(), /Auth emulator/);
   });
 
+  it("en producción sin credenciales no cae al login demo", () => {
+    process.env.NODE_ENV = "production";
+    delete process.env.ALLOW_DEMO_AUTH;
+    assert.throws(() => new FirebaseService().onModuleInit(), /demo auth/);
+  });
+
+  it("en producción, ALLOW_DEMO_AUTH=true habilita el login demo", () => {
+    process.env.NODE_ENV = "production";
+    process.env.ALLOW_DEMO_AUTH = "true";
+    const firebase = new FirebaseService();
+    firebase.onModuleInit();
+    assert.equal(firebase.isEnabled(), false);
+  });
+
   it("en dev el emulador está permitido", () => {
     process.env.NODE_ENV = "development";
     process.env.FIREBASE_AUTH_EMULATOR_HOST = "127.0.0.1:9099";

@@ -78,6 +78,12 @@ export class FirebaseService implements OnModuleInit {
 
   private failOrWarn(message: string) {
     if (process.env.NODE_ENV === "production") {
+      // Salida explícita para demos públicas (hackatón): el login demo con los
+      // usuarios del seed también en producción. Cualquiera entra, admin incluido.
+      if (process.env.ALLOW_DEMO_AUTH === "true") {
+        this.logger.warn(`${message} — ALLOW_DEMO_AUTH=true: demo JWT auth enabled in production`);
+        return;
+      }
       throw new Error(`${message}. Production cannot fall back to demo auth.`);
     }
 
