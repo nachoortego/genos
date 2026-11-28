@@ -2,6 +2,8 @@
 
 Instrucciones para agentes (Claude Code, Cursor, etc.) que trabajan en este repo o en un proyecto creado a partir de él. `CLAUDE.md` apunta acá.
 
+> **Proyecto en curso: selección de genotipo de soja (v0).** Si te lanzaron para implementarlo, empezá por `docs/INSTRUCCIONES-SESION-V0.md`.
+
 ## Antes de empezar
 
 1. Llamá a `get_context` del MCP `hub-context` con el remoto del repo (`git remote get-url origin`). Devuelve las decisiones vigentes de LambdaWorks, las memorias del proyecto y el índice de skills. Si no matchea ningún proyecto (por ejemplo, en el repo del template), pedí el contexto de empresa con `repoUrl: "git@github.com:Lambda-Works/Hub.git"` y avisale al humano.
