@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { LogOut, Plus } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
+import { CostosProvider } from "@/lib/costos-contexto";
 import { Logotipo } from "@/components/logo";
 import { Button } from "@/components/ui/button";
 
@@ -50,7 +51,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         </nav>
       </header>
       <main className="mx-auto w-full max-w-[1216px] flex-1 px-4 pt-10 pb-12 sm:px-6 sm:pt-14">
-        {children}
+        <CostosProvider>{children}</CostosProvider>
       </main>
       <footer className="mx-auto w-full max-w-[1216px] px-4 pb-8 text-xs leading-4 text-ink-muted sm:px-6">
         Ensayos: RECSO (INTA–ASA), SoyVAR. Tus campos son privados: sólo los ves vos.

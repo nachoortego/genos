@@ -1,8 +1,17 @@
 "use client";
 
 import { Fragment, useState } from "react";
-import { ChevronRight, Info, TriangleAlert } from "lucide-react";
-import type { ElegirPor, ResultadoCultivar, ResultadoGrupo } from "@boilerplate/types";
+import { ArrowUpDown, ChevronRight, Info, TriangleAlert } from "lucide-react";
+import type { ElegirPor, Epoca, ResultadoCultivar, ResultadoGrupo } from "@boilerplate/types";
+import {
+  cambiosDeOrden,
+  costoSemilla,
+  kgEquivalentes,
+  margen,
+  type CostoSemilla,
+  type Margen,
+  type ParametrosCosto,
+} from "@/lib/costos";
 import { fmtCampana, fmtDecimal, fmtEntero } from "@/lib/formato";
 import { nombreGrupo } from "@/lib/gm";
 import { Alert } from "@/components/ui/alert";
@@ -58,6 +67,18 @@ function Ensayos({ c }: { c: ResultadoCultivar }) {
   );
 }
 
+type Economia = { costo: CostoSemilla; margen: Margen | null };
+
+const FUENTE_CORTA = {
+  cultivar: "precio del cultivar",
+  referencia_regional: "referencia",
+  uso_propio: "uso propio",
+} as const;
+
+function textoSemilla(c?: CostoSemilla): string {
+  return c ? `semilla ${fmtEntero(c.usdHa)}, ${FUENTE_CORTA[c.fuente]}` : "";
+}
+
 function TablaCultivares({
   cultivares,
   elegirPor,
@@ -65,6 +86,7 @@ function TablaCultivares({
   seleccionado,
   onSeleccionar,
   colores,
+  economia,
 }: {
   cultivares: ResultadoCultivar[];
   elegirPor: ElegirPor;
@@ -72,6 +94,7 @@ function TablaCultivares({
   seleccionado: string | null;
   onSeleccionar: (c: string | null) => void;
   colores: Map<string, string>;
+  economia: Map<string, Economia>;
 }) {
   const verRinde = elegirPor !== "margen";
   const verMargen = elegirPor !== "rinde";
@@ -180,7 +203,14 @@ function TablaCultivares({
                     </>
                   )}
                   {verMargen && (
-                    <td className="num px-3.5 py-3.5 text-right">{n(c.margenUsdHa, fmtEntero)}</td>
+                    <td className="px-3.5 py-3 text-right whitespace-nowrap">
+                      <span className="num block font-medium">
+                        {n(economia.get(c.cultivar)?.margen?.usdHa ?? null, fmtEntero)}
+                      </span>
+                      <span className="block text-xs leading-4 text-ink-muted">
+                        {textoSemilla(economia.get(c.cultivar)?.costo)}
+                      </span>
+                    </td>
                   )}
                   <td className="num px-3.5 py-3.5 text-right whitespace-nowrap">
                     {c.grupoLider.conDato
@@ -224,10 +254,14 @@ export function ResultadoGrupoView({
   grupo,
   x0,
   elegirPor,
+  epoca,
+  costos,
 }: {
   grupo: ResultadoGrupo;
   x0: number;
   elegirPor: ElegirPor;
+  epoca: Epoca;
+  costos: ParametrosCosto;
 }) {
   const [seleccionado, setSeleccionado] = useState<string | null>(null);
   const titulo = nombreGrupo(grupo.grupoMadurez);
@@ -243,10 +277,32 @@ export function ResultadoGrupoView({
     );
   }
 
+  const precio = costos.precioSoja.usdPorT;
+  const economia = new Map<string, Economia>(
+    [...grupo.ranking, ...grupo.datosInsuficientes].map((c) => {
+      const costo = costoSemilla(c.cultivar, epoca, costos);
+      return [
+        c.cultivar,
+        {
+          costo,
+          margen:
+            c.rindeEsperadoKgHa === null
+              ? null
+              : margen(c.rindeEsperadoKgHa, c.intervalo80, precio, costo.usdHa),
+        },
+      ];
+    }),
+  );
+  const margenDe = (c: string) => economia.get(c)?.margen?.usdHa ?? 0;
   const ordenados =
     elegirPor === "margen"
-      ? grupo.ranking.toSorted((p, q) => (q.margenUsdHa ?? 0) - (p.margenUsdHa ?? 0))
+      ? grupo.ranking.toSorted((p, q) => margenDe(q.cultivar) - margenDe(p.cultivar))
       : grupo.ranking;
+  const cambios = cambiosDeOrden(
+    grupo.ranking.map((c) => c.cultivar),
+    new Map(grupo.ranking.map((c) => [c.cultivar, margenDe(c.cultivar)])),
+  );
+  const primeroPorMargen = cambios.find((c) => c.puestoMargen === 1);
   const enGrafico = grupo.ranking.slice(0, EN_GRAFICO);
   const colores = new Map(enGrafico.map((c, i) => [c.cultivar, SERIES[i]]));
   const todos = [...grupo.ranking, ...grupo.datosInsuficientes];
@@ -323,6 +379,33 @@ export function ResultadoGrupoView({
         </p>
       )}
 
+      {elegirPor !== "rinde" && ordenados[0] && (
+        <p className="enter flex items-start gap-2 text-sm leading-5">
+          <ArrowUpDown
+            strokeWidth={1.75}
+            className={`mt-px size-5 shrink-0 ${primeroPorMargen ? "text-warning" : "text-info"}`}
+            aria-hidden
+          />
+          {primeroPorMargen ? (
+            <span>
+              Por margen sobre semilla pasa primero {primeroPorMargen.cultivar}: su semilla cuesta
+              menos y eso compensa los kilos de diferencia. Con {fmtEntero(precio)} USD/t, cada 10
+              USD/ha de semilla equivalen a {fmtEntero(kgEquivalentes(10, precio))} kg/ha.
+            </span>
+          ) : cambios.length ? (
+            <span>
+              Por margen el primero es el mismo, pero cambian puestos más abajo:{" "}
+              {cambios.map((c) => `${c.cultivar} queda ${c.puestoMargen}.º`).join(", ")}.
+            </span>
+          ) : (
+            <span>
+              Por margen sobre semilla el orden es el mismo que por rinde: la diferencia de semilla
+              no alcanza a mover a nadie.
+            </span>
+          )}
+        </p>
+      )}
+
       {ordenados.length > 0 && (
         <TablaCultivares
           cultivares={ordenados}
@@ -331,6 +414,7 @@ export function ResultadoGrupoView({
           seleccionado={seleccionado}
           onSeleccionar={setSeleccionado}
           colores={colores}
+          economia={economia}
         />
       )}
 
@@ -348,6 +432,7 @@ export function ResultadoGrupoView({
             seleccionado={seleccionado}
             onSeleccionar={setSeleccionado}
             colores={colores}
+            economia={economia}
           />
         </div>
       )}

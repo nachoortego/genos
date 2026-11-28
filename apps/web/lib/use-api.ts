@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useAuth } from "./auth-context";
 import { ApiError, apiFetch } from "./api";
 
@@ -24,11 +24,16 @@ export function useApi<T>(path: string | null) {
   const { getToken } = useAuth();
   const [remoto, setRemoto] = useState<Remoto<T>>({ estado: "cargando" });
   const [intento, setIntento] = useState(0);
+  const ultimoPath = useRef<string | null>(null);
 
   useEffect(() => {
     if (!path) return;
     let vigente = true;
-    setRemoto({ estado: "cargando" });
+    // Al recargar el mismo recurso se mantiene lo que ya se ve; con otro, se
+    // muestra la carga.
+    const mismo = ultimoPath.current === path;
+    ultimoPath.current = path;
+    setRemoto((r) => (mismo && r.estado === "ok" ? r : { estado: "cargando" }));
     (async () => {
       try {
         const token = (await getToken()) ?? undefined;

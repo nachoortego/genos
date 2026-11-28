@@ -118,7 +118,7 @@ export default function CamposPage() {
               >
                 <div>
                   <h2 className="text-[22px] leading-7 font-bold tracking-[-0.025em]">
-                    <Link href={`/campos/${campo.id}/recomendacion`} className="hover:underline">
+                    <Link href={`/campos/${campo.id}`} className="hover:underline">
                       {campo.nombre}
                     </Link>
                   </h2>
@@ -147,10 +147,10 @@ export default function CamposPage() {
                 </dl>
                 <div className="mt-auto flex gap-2">
                   <Button size="sm" asChild className="flex-1">
-                    <Link href={`/campos/${campo.id}/recomendacion`}>Ver qué sembrar</Link>
+                    <Link href={`/campos/${campo.id}`}>Ver qué sembrar</Link>
                   </Button>
                   <Button size="sm" variant="secondary" asChild>
-                    <Link href={`/campos/${campo.id}`}>Editar</Link>
+                    <Link href={`/campos/${campo.id}/datos`}>Editar</Link>
                   </Button>
                 </div>
               </Card>

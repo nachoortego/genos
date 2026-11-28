@@ -146,6 +146,11 @@ function cultivares(gm: GrupoMadurez): CultivarSim[] {
   });
 }
 
+/** Nombres de los cultivares simulados de esos grupos, para cargarles precio. */
+export function cultivaresSimulados(gms: GrupoMadurez[]): string[] {
+  return gms.flatMap((gm) => cultivares(gm).map((c) => c.nombre));
+}
+
 type EnsayoSim = {
   codigo: string;
   campana: number;

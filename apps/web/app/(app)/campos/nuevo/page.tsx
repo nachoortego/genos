@@ -25,7 +25,7 @@ export default function NuevoCampoPage() {
         body: JSON.stringify(input),
         token: (await getToken()) ?? undefined,
       });
-      router.push(`/campos/${campo.id}/recomendacion`);
+      router.push(`/campos/${campo.id}`);
     } catch (e) {
       setError(mensajeDeError(e));
       setGuardando(false);
