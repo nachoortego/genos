@@ -106,7 +106,7 @@ No se sabe cómo se reparten las "partes": la parte 1 mezcla Córdoba, Buenos Ai
 | SisINTA, GeoINTA y cartas de suelos | v2. No bloquean |
 | **Nuevo:** qué significan el dígito y la letra del código | El dígito es el orden de la fecha de siembra, con el mapeo de la sección 1. La letra queda como hipótesis y no bloquea |
 | **Nuevo:** provincia de cada localidad | El CSV no la trae. Tabla de localidades geocodificada y revisada a mano (son del orden de 100) |
-| **Nuevo:** escala del índice ambiental | Ver sección 3.2 |
+| **Nuevo:** escala del índice ambiental | La mezcla de años se corrige emparejando por campaña. La brecha entre lote y ensayo no se puede medir: se controla con un chequeo de sensibilidad de ±15 % (sección 3.2) |
 
 ## 3. Motor de cálculo
 
@@ -132,6 +132,8 @@ Para una época, un GM y un ajuste (campañas y radio):
    - **Años:** el promedio mezcla campañas que pueden no coincidir con las de los ensayos. Por ejemplo, una sequía como 2022/23.
 
    **[default]** Emparejar por campaña. Para cada campaña con rinde del campo y ensayos cercanos de esa época, se calcula r_c = rinde del campo / media de las medias de esos ensayos. Después, x₀ = mediana(r_c) × media de las medias de los ensayos elegibles. Si no hay ninguna campaña en común, se usa el promedio simple y se avisa. Se muestran los dos valores para comparar.
+
+   **Esto corrige los años, no la escala.** r_c junta la brecha entre lote y microparcela con la calidad propia del lote, y con datos de RECSO no se pueden separar. **[default]** No se corrige la escala. El resultado informa si el primero del ranking cambia al recalcular con x₀ × 0,85 y x₀ × 1,15. Si cambia, la interfaz avisa que el orden depende de esa brecha. Más adelante se puede sumar un parámetro de brecha si aparece una fuente para estimarla.
 4. **Por cultivar:** regresión rinde = a + b·media_ensayo con mínimos cuadrados sobre sus ensayos elegibles. Mínimos: 5 ensayos y 2 campañas.
    - Si no los cumple, no se oculta: aparece abajo como "datos insuficientes", con lo que tenga. Así se ven los cultivares nuevos, que son los que se venden.
    - Si x₀ cae fuera del rango de medias de sus ensayos, se marca "extrapolación".
