@@ -38,6 +38,9 @@ services:
       GOOGLE_APPLICATION_CREDENTIALS: ${GOOGLE_APPLICATION_CREDENTIALS:-}
       # Emulador de Auth de Firebase (opcional, ej. host.docker.internal:9099).
       FIREBASE_AUTH_EMULATOR_HOST: ${FIREBASE_AUTH_EMULATOR_HOST:-}
+      # Carga asistida con LLM. Vacía = apagada (ver .env.example).
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-}
     ports:
       - "127.0.0.1:${PUERTO_BACKEND:-3001}:3001"
     volumes:

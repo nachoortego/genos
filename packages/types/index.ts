@@ -54,12 +54,55 @@ export type CampoInput = {
 };
 
 // ---------------------------------------------------------------------------
+// Carga asistida de un campo con un LLM (docs/especificacion-carga-llm.md)
+// ---------------------------------------------------------------------------
+
+/** Borrador para precargar CampoForm. Lo que no se encontró queda en null o vacío. */
+export type BorradorCampo = {
+  nombre: string | null;
+  lat: number | null;
+  lon: number | null;
+  rindes: RindeCampo[];
+};
+
+export type CodigoAviso =
+  | "unidad_convertida" // qq/ha o t/ha pasado a kg/ha
+  | "unidad_supuesta" // sin unidad: se asumió por la magnitud
+  | "campana_normalizada" // "23/24" pasó a "2023/24"
+  | "campana_ambigua" // "2024" sola: no se cargó
+  | "epoca_faltante" // sin época: no se cargó
+  | "fuera_de_rango" // válido pero raro para soja: revisalo
+  | "descartado" // no cumple las reglas del formulario: no se cargó
+  | "duplicado" // misma campaña y época dos veces: se dejó la primera
+  | "coordenadas_corregidas" // invertidas o sin signo: se corrigieron
+  | "coordenadas_fuera" // fuera de la Argentina: no se cargaron
+  | "nombre_recortado" // más de 80 caracteres
+  | "duda" // algo que el modelo no pudo resolver
+  | "sin_datos"; // no se encontró nada
+
+export type AvisoExtraccion = {
+  dato: "nombre" | "coordenadas" | "rinde" | "general";
+  /** Para avisos de un rinde, o de uno que no se cargó. */
+  campana?: string;
+  epoca?: Epoca;
+  codigo: CodigoAviso;
+  /** En la voz de Genos, con el valor original. Texto plano, nunca HTML. */
+  mensaje: string;
+};
+
+export type ExtraccionCampo = { borrador: BorradorCampo; avisos: AvisoExtraccion[] };
+
+/** `GET /campos/extraer/estado`. */
+export type EstadoCargaAsistida = { disponible: boolean };
+
+// ---------------------------------------------------------------------------
 // Recomendación: lo que devuelve POST /recomendacion (motor en
 // apps/api/src/modules/recomendacion; ver docs/plan-v0-seleccion-soja.md, 3.2)
 // ---------------------------------------------------------------------------
 
 export type GrupoMadurez = "3c" | "3L" | "4c" | "4L" | "5c" | "5L" | "6c" | "6L" | "7-8";
-export type CampanasAUsar = 5 | 7 | 10 | 12 | 15;
+/** Últimas N campañas con ensayos: de 1 a `campanasDisponibles.length`. */
+export type CampanasAUsar = number;
 export type ElegirPor = "rinde" | "margen" | "ambos";
 
 export type AjustesRecomendacion = {
@@ -148,6 +191,8 @@ export type RespuestaRecomendacion = {
   };
   grupos: ResultadoGrupo[];
   avisos: string[];
+  /** Campañas con ensayos de esa época en la base, de la más nueva a la más vieja. */
+  campanasDisponibles: string[];
   /** Versión de los datos de RECSO con la que se calculó. */
   versionDatos: string;
   fuente: string;

@@ -51,7 +51,7 @@ En `apps/web`:
 - Distinguí siempre lo verificado de lo estimado, en el código, en los docs de `docs/datos/` y en tus reportes.
 - Cada número que muestre la interfaz tiene que poder rastrearse hasta los ensayos que lo sostienen.
 - El cálculo es determinista. No metas un LLM ni ML de caja negra en el camino del ranking (plan, sección 3.1).
-- Los datos de los campos son privados del usuario que los cargó. Nunca salen a servicios externos.
+- Los datos de los campos son privados del usuario que los cargó. Nunca salen a servicios externos, con una excepción explícita: la carga asistida manda a OpenAI sólo el texto o archivo que el usuario sube en ese momento, con su consentimiento en cada envío (`docs/especificacion-carga-llm.md`, sección 2).
 - La geocodificación usa Nominatim con 1 pedido por segundo y un User-Agent genérico, sin datos personales.
 - Sin librerías de UI extra (regla 2 de AGENTS.md). Toda vista con datos remotos tiene estados de carga, vacío y error.
 - Antes de cada commit: `pnpm fmt`, `pnpm lint`, `pnpm typecheck` y `pnpm test`.

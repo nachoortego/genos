@@ -167,7 +167,7 @@ Hoy el sistema distingue solo la época (primera o segunda), que viene dentro de
 
 ## 9. Fuera de la v0 y de la v2
 
-- Carga automática de datos del campo con un LLM. Se define en la implementación, con proveedor y privacidad.
+- ~~Carga automática de datos del campo con un LLM.~~ Implementada el 28/11/2026 como borrador del formulario, con OpenAI (modelo nano de GPT). Es la única excepción a "los datos del campo no salen a servicios externos": se manda sólo lo que el usuario sube, con consentimiento en cada envío. Ver `docs/especificacion-carga-llm.md`. No participa del ranking.
 - Clima: serie diaria, balance hídrico y heladas.
 - Sanidad y características del cultivar: fenología, características botánicas, enfermedades, tecnología y empresa.
 - Calidad del grano.

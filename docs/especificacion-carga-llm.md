@@ -1,6 +1,17 @@
 # Especificación: carga asistida de un campo con un LLM
 
-Estado al 28/11/2026: especificación, sin implementar. Proveedor: OpenAI, con un modelo nano de GPT.
+Estado al 28/11/2026: **implementada** (API en `apps/api/src/modules/carga-llm/`, panel en `apps/web/components/carga-asistida.tsx`). Proveedor: OpenAI, con un modelo nano de GPT.
+
+Lo que se resolvió al implementar:
+
+- Modelo por defecto `gpt-5.4-nano`, el nano más reciente del SDK `openai` 7.65. Se cambia con `OPENAI_MODEL`.
+- Verificado contra los tipos del SDK: API de Responses con `store: false`, `text.format` `json_schema` estricto, PDF como `input_file` con `file_data` en data URL e imágenes como `input_image` con `detail: "high"`. Falta probarlo contra OpenAI con una key real: en local se probó contra un servidor falso que responde como Responses.
+- Las coordenadas se validan contra la región de trabajo de la v0 (Santa Fe y Buenos Aires, `apps/api/src/modules/campos/region.ts`), igual que el formulario, en lugar de la caja de la Argentina.
+- Se descartan, con aviso, las campañas que todavía no se cosecharon (misma regla que `problemaEnRindes`).
+- Sin aviso `campana_normalizada` cuando sólo cambia la escritura corta ("23/24" → "2023/24"): la web ya la muestra corta.
+- Las dudas del modelo usan un código propio, `duda`.
+- El PDF se manda como `documento.pdf`: el nombre original del archivo no sale.
+- El consentimiento vale para un contenido: si cambia el texto o el archivo, se vuelve a pedir. "Reintentar" reenvía lo mismo sin volver a pedirlo.
 
 Convención: **[decidido]** lo definió el humano; **[default]** es una decisión propuesta que se puede cambiar; **[verificar]** hay que confirmarlo en la documentación oficial al implementar.
 
