@@ -126,6 +126,7 @@ No se sabe cómo se reparten las "partes": la parte 1 mezcla Córdoba, Buenos Ai
 Para una época, un GM y un ajuste (campañas y radio):
 
 1. **Ensayos elegibles:** `ensayo_ok`, de la época y del GM, dentro de las campañas elegidas y a una distancia del campo menor o igual al radio (haversine contra la tabla de localidades). Si hay menos de 3 localidades, el sistema avisa y no da resultado.
+   - **Campañas [decidido 28/11/2026]:** "últimas N campañas" son las últimas N **con ensayos de ese GM y esa época**, no las últimas N del calendario. Hoy 2023/24 y 2024/25 sólo traen GM 4: para los demás GM, las 5 campañas son 2017/18 a 2021/22. La interfaz muestra qué campañas se usaron.
 2. **Índice ambiental del ensayo:** `media_pub_kg_ha` (verificado que es la media de las entradas).
 3. **Posición del campo, x₀.** El plan original toma el promedio de los rindes del campo. Hay dos sesgos:
    - **Escala:** el rinde de lote suele ser menor que el de microparcela, así que con x₀ en escala de lote el campo queda como un ambiente peor de lo que es para la regresión.

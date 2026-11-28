@@ -85,7 +85,7 @@ Cada celda dice primera / tardía o segunda.
 - bajar los GM 3, 5, 6 y 7-8 de 2023/24 y 2024/25, si SoyVAR los publica;
 - que el motor tome las últimas N campañas con datos para cada GM, en lugar de las últimas N del calendario.
 
-Es una decisión para el humano: ver la sección de pendientes. Además, falta 2022/23 en todos los GM.
+**Decidido (28/11/2026): la segunda.** El motor toma las últimas N campañas con ensayos de ese GM y esa época (plan, sección 3.1).
 
 ## Significancia (`sig`) [verificado]
 
@@ -109,6 +109,6 @@ De los 321 cultivares, 171 aparecen en 2 campañas o más y 150 en una sola.
 
 ## Pendiente
 
-1. Decidir cómo cuentan las campañas para los GM que no tienen 2023/24 ni 2024/25. Es lo único que cambia el resultado.
+1. ~~Decidir cómo cuentan las campañas para los GM sin 2023/24 ni 2024/25.~~ Decidido: últimas N con datos.
 2. Bajar 2022/23 y, si existen, 2025/26 y los GM distintos de 4 de 2023/24 y 2024/25.
 3. Geocodificar las 112 localidades (fase 2). Hasta entonces, `localidades.lat` y `lon` quedan vacías y el motor no puede filtrar por radio.
