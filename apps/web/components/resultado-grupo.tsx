@@ -12,6 +12,7 @@ import {
   type Margen,
   type ParametrosCosto,
 } from "@/lib/costos";
+import { LISTA_CAMPO_SIMPLE } from "@/lib/precios-lista";
 import { fmtCampana, fmtDecimal, fmtEntero } from "@/lib/formato";
 import { nombreGrupo } from "@/lib/gm";
 import { Alert } from "@/components/ui/alert";
@@ -76,7 +77,12 @@ const FUENTE_CORTA = {
 } as const;
 
 function textoSemilla(c?: CostoSemilla): string {
-  return c ? `semilla ${fmtEntero(c.usdHa)}, ${FUENTE_CORTA[c.fuente]}` : "";
+  if (!c) return "";
+  const fuente =
+    c.fuente === "cultivar" && c.detalle.startsWith(LISTA_CAMPO_SIMPLE.nombre)
+      ? `lista de ${LISTA_CAMPO_SIMPLE.nombre}`
+      : FUENTE_CORTA[c.fuente];
+  return `semilla ${fmtEntero(c.usdHa)}, ${fuente}`;
 }
 
 function TablaCultivares({

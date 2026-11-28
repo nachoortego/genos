@@ -1,0 +1,128 @@
+{
+  "fuente": "https://www.camposimple.com.ar/default/semillas/soja.html",
+  "consultado": "2026-11-28",
+  "moneda": "USD",
+  "unidad_precio": "bigbag de 800 kg",
+  "cultivos": "soja",
+  "aclaraciones": [
+    "Es la lista de un solo distribuidor. No figura la fecha de vigencia, si incluye IVA ni las condiciones de pago.",
+    "La tienda permite ver los precios en USD o en ARS. Estos son los de USD.",
+    "Cubre Don Mario, Stine y NS. No aparecen otros semilleros.",
+    "El costo por hectárea depende de la densidad y del peso de mil semillas, que se definen después. El ejemplo usa 28 plantas por m² y 160 g por mil semillas, o sea 44,8 kg/ha."
+  ],
+  "mapeo": "Nombres de RECSO revisados el 28/11/2026 contra la base (ensayos_limpios.csv). 'seguro': se usa el precio; 'dudoso' y 'sin_ensayos': no se usa.",
+  "items": [
+    {
+      "cultivar": "DM 46E25 SE",
+      "semillero": "Don Mario",
+      "precio_usd_bigbag_800kg": 990.0,
+      "nombre_recso": "DM46E25 SE",
+      "coincidencia": "seguro",
+      "nota": "Mismo código; RECSO lo publica sin espacio."
+    },
+    {
+      "cultivar": "DM 47E23 SE",
+      "semillero": "Don Mario",
+      "precio_usd_bigbag_800kg": 920.0,
+      "nombre_recso": "DM 47E23 SE",
+      "coincidencia": "seguro",
+      "nota": "Igual."
+    },
+    {
+      "cultivar": "DM 50E25 SE",
+      "semillero": "Don Mario",
+      "precio_usd_bigbag_800kg": 990.0,
+      "nombre_recso": null,
+      "coincidencia": "sin_ensayos",
+      "nota": "No aparece en los ensayos de RECSO cargados."
+    },
+    {
+      "cultivar": "DM 50E22 SE",
+      "semillero": "Don Mario",
+      "precio_usd_bigbag_800kg": 940.0,
+      "nombre_recso": null,
+      "coincidencia": "dudoso",
+      "nota": "RECSO ensayó DM 50E22 STS (2021/22): mismo número, otra tecnología. No se une sin revisión humana."
+    },
+    {
+      "cultivar": "DM 40E23 SE",
+      "semillero": "Don Mario",
+      "precio_usd_bigbag_800kg": 940.0,
+      "nombre_recso": "DM 40E23 SE",
+      "coincidencia": "seguro",
+      "nota": "Igual."
+    },
+    {
+      "cultivar": "DM 60K60 SCE",
+      "semillero": "Don Mario",
+      "precio_usd_bigbag_800kg": 1120.0,
+      "nombre_recso": null,
+      "coincidencia": "sin_ensayos",
+      "nota": "No aparece en los ensayos de RECSO cargados."
+    },
+    {
+      "cultivar": "DM 64K64 SCE",
+      "semillero": "Don Mario",
+      "precio_usd_bigbag_800kg": 1050.0,
+      "nombre_recso": null,
+      "coincidencia": "sin_ensayos",
+      "nota": "No aparece en los ensayos de RECSO cargados."
+    },
+    {
+      "cultivar": "DM 75K75 CE",
+      "semillero": "Don Mario",
+      "precio_usd_bigbag_800kg": 1060.0,
+      "nombre_recso": null,
+      "coincidencia": "sin_ensayos",
+      "nota": "No aparece en los ensayos de RECSO cargados."
+    },
+    {
+      "cultivar": "DM 80K80 SCE",
+      "semillero": "Don Mario",
+      "precio_usd_bigbag_800kg": 1040.0,
+      "nombre_recso": null,
+      "coincidencia": "sin_ensayos",
+      "nota": "No aparece en los ensayos de RECSO cargados."
+    },
+    {
+      "cultivar": "DM 70K70 SCE",
+      "semillero": "Don Mario",
+      "precio_usd_bigbag_800kg": 1120.0,
+      "nombre_recso": null,
+      "coincidencia": "sin_ensayos",
+      "nota": "No aparece en los ensayos de RECSO cargados."
+    },
+    {
+      "cultivar": "40EC53 STS - Stine",
+      "semillero": "Stine",
+      "precio_usd_bigbag_800kg": 1100.0,
+      "nombre_recso": "STINE 40EC53",
+      "coincidencia": "seguro",
+      "nota": "Mismo código; RECSO no publica el sufijo STS."
+    },
+    {
+      "cultivar": "46EA23 - Stine",
+      "semillero": "Stine",
+      "precio_usd_bigbag_800kg": 980.0,
+      "nombre_recso": "STINE 46EA23",
+      "coincidencia": "seguro",
+      "nota": "Mismo código."
+    },
+    {
+      "cultivar": "48EC53 STS - Stine",
+      "semillero": "Stine",
+      "precio_usd_bigbag_800kg": 960.0,
+      "nombre_recso": "STINE 48EC53",
+      "coincidencia": "seguro",
+      "nota": "Mismo código; RECSO no publica el sufijo STS."
+    },
+    {
+      "cultivar": "NS 5023 STS",
+      "semillero": "Nidera (NS)",
+      "precio_usd_bigbag_800kg": 840.0,
+      "nombre_recso": null,
+      "coincidencia": "sin_ensayos",
+      "nota": "No aparece en los ensayos de RECSO cargados."
+    }
+  ]
+}

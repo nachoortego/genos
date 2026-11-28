@@ -9,6 +9,7 @@ import {
   type Siembra,
   type TipoSemilla,
 } from "./costos";
+import { preciosConLista } from "./precios-lista";
 
 /**
  * Parámetros de costo que elige el usuario. Por ahora viven en el navegador
@@ -22,7 +23,10 @@ export type EstadoCostos = {
   tipoSemilla: TipoSemilla;
   /** null = el valor del grano (precio de la soja ÷ 1.000). */
   usoPropioUsdKg: number | null;
+  /** Los que carga el usuario. Le ganan a la lista. */
   preciosPorCultivar: Record<string, PrecioSemilla>;
+  /** Usar la lista de Campo Simple para los cultivares sin precio propio. */
+  usarLista: boolean;
 };
 
 const INICIAL: EstadoCostos = {
@@ -31,6 +35,7 @@ const INICIAL: EstadoCostos = {
   tipoSemilla: "fiscalizada",
   usoPropioUsdKg: null,
   preciosPorCultivar: {},
+  usarLista: true,
 };
 
 const CLAVE = "genos:costos:v1";
@@ -76,7 +81,7 @@ export function CostosProvider({ children }: { children: React.ReactNode }) {
       siembra: estado.siembra,
       tipoSemilla: estado.tipoSemilla,
       usoPropioUsdKg: estado.usoPropioUsdKg ?? estado.precioSoja.usdPorT / 1000,
-      preciosPorCultivar: estado.preciosPorCultivar,
+      preciosPorCultivar: preciosConLista(estado.preciosPorCultivar, estado.usarLista),
     }),
     [estado],
   );
