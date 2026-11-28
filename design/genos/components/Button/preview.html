@@ -1,0 +1,25 @@
+<!-- @dsCard group="Acciones" height=150 subtitle="Primario, acento, secundario, fantasma, peligro" -->
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<style>
+body{margin:0;padding:20px;background:var(--surface-000);color:var(--ink);font-family:var(--font-sans)}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.row+.row{margin-top:16px}
+</style>
+</head>
+<body>
+<div class="row">
+  <button class="gn-btn gn-btn--primary" type="button">Ver recomendación</button>
+  <button class="gn-btn gn-btn--accent" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>Cargar lote</button>
+  <button class="gn-btn gn-btn--secondary" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>Exportar informe</button>
+  <button class="gn-btn gn-btn--ghost" type="button">Cancelar</button>
+  <button class="gn-btn gn-btn--danger" type="button">Eliminar lote</button>
+</div>
+<div class="row">
+  <button class="gn-btn gn-btn--primary gn-btn--sm" type="button">Aplicar<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button>
+  <button class="gn-btn gn-btn--secondary gn-btn--sm" type="button">Filtrar</button>
+  <button class="gn-btn gn-btn--primary" type="button" disabled>Guardando…</button>
+</div>
+</body>
+</html>

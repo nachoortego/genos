@@ -1,0 +1,45 @@
+<!-- @dsCard height=300 -->
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<style>
+body{margin:0;background:var(--surface-000)}
+.c{position:relative;width:960px;height:300px;overflow:hidden;background:var(--surface-000)}
+svg{position:absolute;left:0;top:0}
+.slab{fill:var(--surface-inverse)}
+.amar{fill:var(--brand-amarilla)}
+.verde{fill:var(--brand-verde)}
+.vaina{fill:var(--brand-vaina)}
+.vclaro{fill:var(--brand-verde-claro)}
+.name{position:absolute;left:48px;bottom:44px;width:420px;font-family:var(--font-sans)}
+.name h1{margin:0;font-size:120px;line-height:.92;font-weight:600;letter-spacing:-.035em;color:var(--ink)}
+.name p{margin:12px 0 0;font-size:14px;line-height:20px;color:var(--ink-muted)}
+</style>
+</head>
+<body>
+<div class="c">
+<!--
+blocks: surface-inverse slab 200×340 (radius-lg 22), brand-amarilla 260×120, brand-verde 140×140, brand-vaina 140×140 — identity weighted: Monte biggest, amarilla second
+arrangement: one tall slab bleeding top and bottom with satellites bleeding right and bottom
+pattern: literal motif (the split pea of the logo) → six seeds as two half-discs each, radius-full, from the README's “la arveja como patrón gráfico”
+scales: gaps space-5 (20px), seed r 26 on a space-20 (80px) pitch, corners radius-lg 22
+-->
+<svg width="960" height="300" viewBox="0 0 960 300" aria-hidden="true">
+  <rect class="slab" x="520" y="-22" width="200" height="344" rx="22"/>
+  <rect class="amar" x="740" y="40" width="260" height="120" rx="22"/>
+  <rect class="verde" x="740" y="180" width="140" height="140" rx="22"/>
+  <rect class="vaina" x="900" y="180" width="140" height="140" rx="22"/>
+  <g>
+    <path class="amar" d="M580 34 A26 26 0 0 0 580 86 Z"/><path class="vclaro" d="M580 34 A26 26 0 0 1 580 86 Z"/>
+    <path class="amar" d="M660 34 A26 26 0 0 0 660 86 Z"/><path class="vclaro" d="M660 34 A26 26 0 0 1 660 86 Z"/>
+    <path class="amar" d="M580 124 A26 26 0 0 0 580 176 Z"/><path class="vclaro" d="M580 124 A26 26 0 0 1 580 176 Z"/>
+    <path class="amar" d="M660 124 A26 26 0 0 0 660 176 Z"/><path class="vclaro" d="M660 124 A26 26 0 0 1 660 176 Z"/>
+    <path class="amar" d="M580 214 A26 26 0 0 0 580 266 Z"/><path class="vclaro" d="M580 214 A26 26 0 0 1 580 266 Z"/>
+    <path class="amar" d="M660 214 A26 26 0 0 0 660 266 Z"/><path class="vclaro" d="M660 214 A26 26 0 0 1 660 266 Z"/>
+  </g>
+</svg>
+<div class="name"><h1>Genos</h1><p>Genética que se siembra. Marca y componentes para el equipo de producto.</p></div>
+</div>
+</body>
+</html>

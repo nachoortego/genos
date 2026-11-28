@@ -1,0 +1,316 @@
+{
+  "manifestVersion": 3,
+  "name": "Genos",
+  "namespace": "Genos",
+  "files": [
+    "Desarrollo.md",
+    "assets/Favicon y app/README.md",
+    "assets/Logos/README.md",
+    "components/Alert/README.md",
+    "components/Badge/README.md",
+    "components/Button/README.md",
+    "components/Field/README.md",
+    "components/GenotypeTable/README.md",
+    "components/Logo/README.md",
+    "components/LotCard/README.md",
+    "components/NavBar/README.md",
+    "components/Stat/README.md",
+    "components/bundle.css",
+    "fonts/IBMPlexMono-Medium.woff2",
+    "fonts/IBMPlexMono-Regular.woff2",
+    "fonts/IBMPlexMono-SemiBold.woff2",
+    "fonts/Outfit-Variable.woff2",
+    "tokens.css"
+  ],
+  "libraries": [],
+  "components": [
+    {
+      "name": "Alert",
+      "group": "Feedback",
+      "summary": "Mensajes en línea para informar, confirmar, advertir o marcar un error."
+    },
+    {
+      "name": "Badge",
+      "group": "Datos",
+      "summary": "Etiquetas cortas para estados, categorías y parámetros de un lote o genotipo."
+    },
+    {
+      "name": "Button",
+      "group": "Acciones",
+      "summary": "Botones de acción con cinco variantes y dos tamaños; usá para acciones y para navegar."
+    },
+    {
+      "name": "Field",
+      "group": "Formularios",
+      "summary": "Campo de formulario: label, control (input o select), ayuda opcional y mensaje de error."
+    },
+    {
+      "name": "GenotypeTable",
+      "group": "Datos",
+      "summary": "Tabla del catálogo de genotipos, ordenada por ajuste al lote."
+    },
+    {
+      "name": "Logo",
+      "group": "Marca",
+      "summary": "Las piezas de la marca Genos: logotipo (logo largo, la arveja como “o”) e isotipo (logo reducido, la arveja sola)."
+    },
+    {
+      "name": "LotCard",
+      "group": "Datos",
+      "summary": "Tarjeta de lote con su recomendación de genotipo: la pieza central del producto."
+    },
+    {
+      "name": "NavBar",
+      "group": "Navegación",
+      "summary": "Barra de navegación superior de la app: logotipo, secciones y una acción."
+    },
+    {
+      "name": "Stat",
+      "group": "Datos",
+      "summary": "Tarjeta de indicador para tableros: rótulo, valor y contexto."
+    }
+  ],
+  "assetGroups": [
+    {
+      "name": "Logos",
+      "tile": "l",
+      "order": [
+        "genos-logotipo.svg",
+        "genos-logotipo-negativo.svg",
+        "genos-logotipo-mono-monte.svg",
+        "genos-logotipo-mono-blanco.svg",
+        "genos-isotipo.svg",
+        "genos-isotipo-negativo.svg",
+        "genos-isotipo-mono-monte.svg",
+        "genos-isotipo-mono-blanco.svg",
+        "genos-logotipo-1600.png",
+        "genos-logotipo-negativo-1600.png",
+        "genos-isotipo-1024.png",
+        "genos-isotipo-negativo-1024.png"
+      ],
+      "files": [
+        {
+          "path": "assets/Logos/genos-logotipo.svg",
+          "id": "e9072b92c63f094329e512c6a0f2aafc"
+        },
+        {
+          "path": "assets/Logos/genos-logotipo-negativo.svg",
+          "id": "71f022a879bec966e53ef3ce6683c587"
+        },
+        {
+          "path": "assets/Logos/genos-logotipo-mono-monte.svg",
+          "id": "64173668485db5cded8e34ef834b7732"
+        },
+        {
+          "path": "assets/Logos/genos-logotipo-mono-blanco.svg",
+          "id": "4679ec819479fe9d4370292e6e11689f"
+        },
+        {
+          "path": "assets/Logos/genos-isotipo.svg",
+          "id": "26a6e7c00f12970bc5a6302bf46994be"
+        },
+        {
+          "path": "assets/Logos/genos-isotipo-negativo.svg",
+          "id": "d0afa90181fe2c48fc19045d41d1b253"
+        },
+        {
+          "path": "assets/Logos/genos-isotipo-mono-monte.svg",
+          "id": "172b9ee53d844768b31cdf294f8c7c03"
+        },
+        {
+          "path": "assets/Logos/genos-isotipo-mono-blanco.svg",
+          "id": "5a7c31696926a5842f7fa1c1bfb8441a"
+        },
+        {
+          "path": "assets/Logos/genos-logotipo-1600.png",
+          "id": "1868bc58e64a66bf2e26cedc1a6c80a7"
+        },
+        {
+          "path": "assets/Logos/genos-logotipo-negativo-1600.png",
+          "id": "c37520bb120b20df4a36a0bdbd9c7f20"
+        },
+        {
+          "path": "assets/Logos/genos-isotipo-1024.png",
+          "id": "6780bc17c06d4f2866c1da4aa485c800"
+        },
+        {
+          "path": "assets/Logos/genos-isotipo-negativo-1024.png",
+          "id": "343fb553a04cd5b3669e4321aa60b89c"
+        }
+      ]
+    },
+    {
+      "name": "Favicon y app",
+      "tile": "s",
+      "order": [
+        "genos-app-icon.svg",
+        "genos-app-icon-maskable.svg",
+        "favicon.svg",
+        "favicon-32.png",
+        "apple-touch-icon.png",
+        "icon-192.png",
+        "icon-512.png",
+        "icon-maskable-512.png"
+      ],
+      "files": [
+        {
+          "path": "assets/Favicon y app/genos-app-icon.svg",
+          "id": "0891ed619ac4bacb9518817875d0dbe9"
+        },
+        {
+          "path": "assets/Favicon y app/genos-app-icon-maskable.svg",
+          "id": "4ba07c7d4b3a91afb0db3b04d03250f0"
+        },
+        {
+          "path": "assets/Favicon y app/favicon.svg",
+          "id": "ae81b2fba11fe9c620f4e312ef842e7b"
+        },
+        {
+          "path": "assets/Favicon y app/favicon-32.png",
+          "id": "5fbab94ae4dd3a8c65763aa8bd50e521"
+        },
+        {
+          "path": "assets/Favicon y app/apple-touch-icon.png",
+          "id": "7e9d4bff1d81a80e7308ad6f60b383ec"
+        },
+        {
+          "path": "assets/Favicon y app/icon-192.png",
+          "id": "ee785c2ad93355726e473e8266c5415f"
+        },
+        {
+          "path": "assets/Favicon y app/icon-512.png",
+          "id": "c19ea3364286e92fe33c8d126c2cdb16"
+        },
+        {
+          "path": "assets/Favicon y app/icon-maskable-512.png",
+          "id": "e4575be7bdc678aa2470173b808ebb2e"
+        }
+      ]
+    }
+  ],
+  "storage": {
+    "files": {
+      "assets/Favicon y app/apple-touch-icon.png": {
+        "store": "blob",
+        "id": "7e9d4bff1d81a80e7308ad6f60b383ec",
+        "bytes": 5510,
+        "type": "image/png"
+      },
+      "assets/Favicon y app/favicon-32.png": {
+        "store": "blob",
+        "id": "5fbab94ae4dd3a8c65763aa8bd50e521",
+        "bytes": 985,
+        "type": "image/png"
+      },
+      "assets/Favicon y app/favicon.svg": {
+        "store": "blob",
+        "id": "ae81b2fba11fe9c620f4e312ef842e7b",
+        "bytes": 1141,
+        "type": "image/svg+xml"
+      },
+      "assets/Favicon y app/genos-app-icon-maskable.svg": {
+        "store": "blob",
+        "id": "4ba07c7d4b3a91afb0db3b04d03250f0",
+        "bytes": 1142,
+        "type": "image/svg+xml"
+      },
+      "assets/Favicon y app/genos-app-icon.svg": {
+        "store": "blob",
+        "id": "0891ed619ac4bacb9518817875d0dbe9",
+        "bytes": 1145,
+        "type": "image/svg+xml"
+      },
+      "assets/Favicon y app/icon-192.png": {
+        "store": "blob",
+        "id": "ee785c2ad93355726e473e8266c5415f",
+        "bytes": 5894,
+        "type": "image/png"
+      },
+      "assets/Favicon y app/icon-512.png": {
+        "store": "blob",
+        "id": "c19ea3364286e92fe33c8d126c2cdb16",
+        "bytes": 16914,
+        "type": "image/png"
+      },
+      "assets/Favicon y app/icon-maskable-512.png": {
+        "store": "blob",
+        "id": "e4575be7bdc678aa2470173b808ebb2e",
+        "bytes": 9889,
+        "type": "image/png"
+      },
+      "assets/Logos/genos-isotipo-1024.png": {
+        "store": "blob",
+        "id": "6780bc17c06d4f2866c1da4aa485c800",
+        "bytes": 37226,
+        "type": "image/png"
+      },
+      "assets/Logos/genos-isotipo-mono-blanco.svg": {
+        "store": "blob",
+        "id": "5a7c31696926a5842f7fa1c1bfb8441a",
+        "bytes": 1270,
+        "type": "image/svg+xml"
+      },
+      "assets/Logos/genos-isotipo-mono-monte.svg": {
+        "store": "blob",
+        "id": "172b9ee53d844768b31cdf294f8c7c03",
+        "bytes": 1270,
+        "type": "image/svg+xml"
+      },
+      "assets/Logos/genos-isotipo-negativo-1024.png": {
+        "store": "blob",
+        "id": "343fb553a04cd5b3669e4321aa60b89c",
+        "bytes": 37098,
+        "type": "image/png"
+      },
+      "assets/Logos/genos-isotipo-negativo.svg": {
+        "store": "blob",
+        "id": "d0afa90181fe2c48fc19045d41d1b253",
+        "bytes": 1030,
+        "type": "image/svg+xml"
+      },
+      "assets/Logos/genos-isotipo.svg": {
+        "store": "blob",
+        "id": "26a6e7c00f12970bc5a6302bf46994be",
+        "bytes": 1030,
+        "type": "image/svg+xml"
+      },
+      "assets/Logos/genos-logotipo-1600.png": {
+        "store": "blob",
+        "id": "1868bc58e64a66bf2e26cedc1a6c80a7",
+        "bytes": 48411,
+        "type": "image/png"
+      },
+      "assets/Logos/genos-logotipo-mono-blanco.svg": {
+        "store": "blob",
+        "id": "4679ec819479fe9d4370292e6e11689f",
+        "bytes": 3694,
+        "type": "image/svg+xml"
+      },
+      "assets/Logos/genos-logotipo-mono-monte.svg": {
+        "store": "blob",
+        "id": "64173668485db5cded8e34ef834b7732",
+        "bytes": 3694,
+        "type": "image/svg+xml"
+      },
+      "assets/Logos/genos-logotipo-negativo-1600.png": {
+        "store": "blob",
+        "id": "c37520bb120b20df4a36a0bdbd9c7f20",
+        "bytes": 47811,
+        "type": "image/png"
+      },
+      "assets/Logos/genos-logotipo-negativo.svg": {
+        "store": "blob",
+        "id": "71f022a879bec966e53ef3ce6683c587",
+        "bytes": 3452,
+        "type": "image/svg+xml"
+      },
+      "assets/Logos/genos-logotipo.svg": {
+        "store": "blob",
+        "id": "e9072b92c63f094329e512c6a0f2aafc",
+        "bytes": 3452,
+        "type": "image/svg+xml"
+      }
+    },
+    "blobBytesUsed": 232058
+  }
+}

@@ -1,0 +1,19 @@
+<!-- @dsCard group="Feedback" height=300 subtitle="Info, éxito, advertencia y error" -->
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<style>
+body{margin:0;padding:20px;background:var(--surface-000);color:var(--ink);font-family:var(--font-sans)}
+.col{display:flex;flex-direction:column;gap:10px;max-width:640px}
+</style>
+</head>
+<body>
+<div class="col">
+  <div class="gn-alert gn-alert--info" role="status"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg><div><span class="gn-alert__title">Recomendación basada en 4 campañas</span>Usamos ensayos de la zona y el historial del lote.</div></div>
+  <div class="gn-alert gn-alert--success" role="status"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg><div><span class="gn-alert__title">Lote guardado</span>Ya podés ver la recomendación.</div></div>
+  <div class="gn-alert gn-alert--warning" role="status"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><div><span class="gn-alert__title">Falta el dato de napa</span>La recomendación puede variar. Cargalo para mayor precisión.</div></div>
+  <div class="gn-alert gn-alert--danger" role="alert"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></svg><div><span class="gn-alert__title">No pudimos procesar el archivo</span>Revisá que sea un .csv con las columnas del modelo.</div></div>
+</div>
+</body>
+</html>

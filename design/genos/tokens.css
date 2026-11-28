@@ -1,0 +1,245 @@
+/* Genos — generated from tokens.json */
+:root, [data-theme="light"] {
+  --brand-monte: #17331f; /* Verde Monte. Color principal de la marca: texto del logotipo, fondos de marca, botón primario en tema claro. */
+  --brand-amarilla: #f2c230; /* Arveja amarilla. Mitad lisa de la semilla. Acento de marca: destacar, CTA en tema oscuro, el genotipo elegido. */
+  --brand-verde: #4c8c2b; /* Arveja verde. Mitad rugosa de la semilla sobre fondos claros. Solo para gráfica y superficies, no para texto chico (3,8:1 sobre crema). */
+  --brand-verde-claro: #6fb03f; /* Arveja verde sobre fondos oscuros (mitad rugosa del isotipo en negativo). */
+  --brand-vaina: #a9c47f; /* Vaina. Verde suave de apoyo: ilustración, fondos de sección, rellenos de gráficos. */
+  --brand-crema: #f7f4ea; /* Crema. Fondo de marca y texto sobre Monte. */
+  --surface-000: #f7f4ea; /* Fondo de página. */
+  --surface-100: #ffffff; /* Tarjetas, paneles, modales, inputs. */
+  --surface-200: #efebdd; /* Relleno sutil: hover de filas, encabezado de tablas, chips neutros. */
+  --surface-inverse: #17331f; /* Bloques invertidos (barra de navegación de marca, banners). */
+  --border: #dedacb; /* Bordes y divisores de tarjetas y tablas (decorativos). */
+  --border-strong: #8c8b78; /* Borde de inputs y controles (3:1 sobre su fondo). */
+  --ink: #17331f; /* Texto principal sobre surface-000 y surface-100. */
+  --ink-muted: #56645a; /* Texto secundario: descripciones, metadatos, etiquetas. */
+  --ink-subtle: #66726a; /* Placeholder y texto deshabilitado. Cumple 4,5:1 sobre surface-100. */
+  --ink-inverse: #f7f4ea; /* Texto sobre surface-inverse. */
+  --primary: #17331f; /* Botón primario y acción principal. Claro: Monte. Oscuro: Arveja amarilla. */
+  --primary-hover: #25492f; /* Hover del botón primario. */
+  --on-primary: #f7f4ea; /* Texto e íconos sobre primary. */
+  --accent: #f2c230; /* Acento: genotipo recomendado, botón destacado, marcadores. Nunca para texto sobre fondos claros. */
+  --accent-hover: #e2b21e; /* Hover de accent. */
+  --on-accent: #17331f; /* Texto sobre accent. */
+  --link: #3b6e1f; /* Links y texto verde interactivo (cumple 4,5:1). */
+  --focus: #3b6e1f; /* Anillo de foco: 2px, offset 2px. */
+  --success: #2a7332; /* Éxito, valores dentro de rango óptimo. */
+  --success-bg: #e2f0dc; /* Fondo de alertas y badges de éxito. */
+  --warning: #9a5b00; /* Advertencia: riesgo moderado, dato incompleto. */
+  --warning-bg: #fbefd2; /* Fondo de alertas y badges de advertencia. */
+  --danger: #b3261e; /* Error, riesgo alto, acción destructiva. */
+  --danger-bg: #fbe3e0; /* Fondo de alertas y badges de error. */
+  --info: #1f5fa8; /* Información, ayuda contextual. */
+  --info-bg: #e1ecf8; /* Fondo de alertas y badges informativas. */
+  --data-1: #4c8c2b; /* Gráficos de genotipos y ensayos. Serie 1 (verde arveja). */
+  --data-2: #e0a800; /* Gráficos de genotipos y ensayos. Serie 2 (amarilla). En claro, un punto más oscura para que se lea sobre crema. */
+  --data-3: #2e6fa3; /* Gráficos de genotipos y ensayos. Serie 3 (azul riego). */
+  --data-4: #c2562e; /* Gráficos de genotipos y ensayos. Serie 4 (arcilla). */
+  --data-5: #7e5aa8; /* Gráficos de genotipos y ensayos. Serie 5 (violeta). */
+  --data-6: #17331f; /* Gráficos de genotipos y ensayos. Serie 6 (monte / referencia, testigo). */
+  --shadow-1: 0 1px 2px rgba(23,51,31,0.06), 0 1px 1px rgba(23,51,31,0.04); /* Tarjetas en reposo. */
+  --shadow-2: 0 8px 24px rgba(23,51,31,0.10), 0 2px 6px rgba(23,51,31,0.06); /* Menús, popovers, modales. */
+}
+[data-theme="dark"] {
+  --brand-monte: #17331f;
+  --brand-amarilla: #f2c230;
+  --brand-verde: #4c8c2b;
+  --brand-verde-claro: #6fb03f;
+  --brand-vaina: #a9c47f;
+  --brand-crema: #f7f4ea;
+  --surface-000: #0e1d12;
+  --surface-100: #16291b;
+  --surface-200: #1f3524;
+  --surface-inverse: #f7f4ea;
+  --border: #2c4632;
+  --border-strong: #5f7a65;
+  --ink: #f2efe4;
+  --ink-muted: #a9b8ac;
+  --ink-subtle: #8a9c8e;
+  --ink-inverse: #17331f;
+  --primary: #f2c230;
+  --primary-hover: #f6d25f;
+  --on-primary: #17331f;
+  --accent: #f2c230;
+  --accent-hover: #f6d25f;
+  --on-accent: #17331f;
+  --link: #9ad06a;
+  --focus: #f2c230;
+  --success: #7fd38c;
+  --success-bg: #183a22;
+  --warning: #f0b44c;
+  --warning-bg: #3a2c10;
+  --danger: #f2867e;
+  --danger-bg: #3f1a17;
+  --info: #86b6f0;
+  --info-bg: #14283f;
+  --data-1: #6fb03f;
+  --data-2: #f2c230;
+  --data-3: #6fa8dc;
+  --data-4: #e98a63;
+  --data-5: #b59bd9;
+  --data-6: #d9e4d2;
+  --shadow-1: 0 1px 2px rgba(0,0,0,0.4);
+  --shadow-2: 0 8px 24px rgba(0,0,0,0.5);
+}
+:root {
+  --space-1: 4px; /* Separación ícono-texto, ajustes finos. */
+  --space-2: 8px; /* Gap dentro de chips y grupos de botones. */
+  --space-3: 12px; /* Padding vertical de botones e inputs. */
+  --space-4: 16px; /* Padding de tarjetas compactas, gap de formulario. */
+  --space-5: 20px; /* Padding de tarjetas estándar. */
+  --space-6: 24px; /* Gap entre tarjetas, padding de paneles. */
+  --space-8: 32px; /* Separación entre bloques de una sección. */
+  --space-10: 40px; /* Margen de página en desktop. */
+  --space-12: 48px; /* Separación entre secciones. */
+  --space-16: 64px; /* Secciones de landing. */
+  --space-20: 80px; /* Hero y portadas. */
+  --radius-xs: 6px; /* Badges y chips chicos, checkboxes. */
+  --radius-sm: 10px; /* Botones, inputs, selects. */
+  --radius-md: 14px; /* Tarjetas compactas, menús, tooltips. */
+  --radius-lg: 22px; /* Tarjetas principales, paneles, modales. */
+  --radius-full: 999px; /* Pills, avatares, la semilla. */
+  --font-sans: Outfit, ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  --text-display-xl: 600 64px/68px var(--font-sans); /* Portadas, hero de landing. Una vez por pantalla. */
+  --text-display-l: 600 48px/54px var(--font-sans); /* Títulos de sección en marketing. */
+  --text-h1: 600 36px/42px var(--font-sans); /* Título de página en la app. */
+  --text-h2: 600 28px/34px var(--font-sans); /* Secciones de página. */
+  --text-h3: 600 22px/28px var(--font-sans); /* Títulos de tarjeta y modal. */
+  --text-h4: 600 18px/24px var(--font-sans); /* Subtítulos y grupos de formulario. */
+  --text-body-l: 400 18px/28px var(--font-sans); /* Introducciones y textos de marketing. */
+  --text-body: 400 16px/24px var(--font-sans); /* Texto por defecto. */
+  --text-body-s: 400 14px/20px var(--font-sans); /* Texto en tablas, ayudas y metadatos. */
+  --text-label: 500 14px/20px var(--font-sans); /* Labels de formulario, botones, pestañas. */
+  --text-caption: 400 12px/16px var(--font-sans); /* Notas al pie y leyendas de gráficos. */
+  --text-data: 400 14px/20px var(--font-mono); /* Valores de parámetros, códigos de genotipo, cifras en tablas (tabular). */
+  --text-data-l: 500 28px/32px var(--font-mono); /* Cifras destacadas en tarjetas de KPI. */
+  --text-eyebrow: 500 12px/16px var(--font-mono); /* Rótulos sobre títulos. Siempre en mayúsculas. */
+}
+.display-xl {
+  font-family: var(--font-sans);
+  font-size: 64px;
+  line-height: 68px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+.display-l {
+  font-family: var(--font-sans);
+  font-size: 48px;
+  line-height: 54px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+.h1 {
+  font-family: var(--font-sans);
+  font-size: 36px;
+  line-height: 42px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.h2 {
+  font-family: var(--font-sans);
+  font-size: 28px;
+  line-height: 34px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+.h3 {
+  font-family: var(--font-sans);
+  font-size: 22px;
+  line-height: 28px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.h4 {
+  font-family: var(--font-sans);
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.body-l {
+  font-family: var(--font-sans);
+  font-size: 18px;
+  line-height: 28px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.body {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.body-s {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.label {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.caption {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.data {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.data-l {
+  font-family: var(--font-mono);
+  font-size: 28px;
+  line-height: 32px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+}
+@font-face {
+  font-family: "Outfit";
+  src: url("fonts/Outfit-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("fonts/IBMPlexMono-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("fonts/IBMPlexMono-Medium.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("fonts/IBMPlexMono-SemiBold.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}

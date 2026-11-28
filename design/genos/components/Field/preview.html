@@ -1,0 +1,36 @@
+<!-- @dsCard group="Formularios" height=300 subtitle="Input, select, ayuda y error" -->
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<style>
+body{margin:0;padding:20px;background:var(--surface-000);color:var(--ink);font-family:var(--font-sans)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 24px;max-width:720px}
+</style>
+</head>
+<body>
+<form class="grid" onsubmit="return false">
+  <div class="gn-field">
+    <label class="gn-field__label" for="lote">Nombre del lote</label>
+    <input class="gn-input" id="lote" placeholder="Ej.: La Esperanza 07">
+    <span class="gn-field__help">Como figura en el mapa del establecimiento.</span>
+  </div>
+  <div class="gn-field">
+    <label class="gn-field__label" for="cultivo">Cultivo</label>
+    <div class="gn-select">
+      <select class="gn-input" id="cultivo"><option>Soja 1ª</option><option>Soja 2ª</option><option>Maíz temprano</option><option>Maíz tardío</option><option>Trigo</option></select>
+      <svg class="gn-select__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+    </div>
+  </div>
+  <div class="gn-field">
+    <label class="gn-field__label" for="dens">Densidad objetivo</label>
+    <input class="gn-input gn-input--mono" id="dens" value="300.000 pl/ha">
+  </div>
+  <div class="gn-field">
+    <label class="gn-field__label" for="napa">Profundidad de napa</label>
+    <input class="gn-input gn-input--mono" id="napa" value="-0,4 m" aria-invalid="true" aria-describedby="napa-err">
+    <span class="gn-field__error" id="napa-err">Ingresá un valor positivo en metros.</span>
+  </div>
+</form>
+</body>
+</html>
