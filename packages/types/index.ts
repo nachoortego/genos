@@ -54,11 +54,11 @@ export type CampoInput = {
 };
 
 // ---------------------------------------------------------------------------
-// Recomendación (contrato PROVISIONAL: el motor todavía no existe y esto se
-// ajusta cuando se construya; ver docs/plan-v0-seleccion-soja.md, sección 3.2)
+// Recomendación: lo que devuelve POST /recomendacion (motor en
+// apps/api/src/modules/recomendacion; ver docs/plan-v0-seleccion-soja.md, 3.2)
 // ---------------------------------------------------------------------------
 
-export type GrupoMadurez = "3c" | "3L" | "4c" | "4L" | "5c" | "5L" | "6c" | "6L";
+export type GrupoMadurez = "3c" | "3L" | "4c" | "4L" | "5c" | "5L" | "6c" | "6L" | "7-8";
 export type CampanasAUsar = 5 | 7 | 10 | 12 | 15;
 export type ElegirPor = "rinde" | "margen" | "ambos";
 
@@ -128,6 +128,11 @@ export type ResultadoGrupo = {
   ranking: ResultadoCultivar[];
   /** Cultivares que no llegan a 5 ensayos y 2 campañas. Se muestran igual. */
   datosInsuficientes: ResultadoCultivar[];
+  /**
+   * Campañas que se usaron, de la más nueva a la más vieja: las últimas N con
+   * ensayos cercanos de ese GM y esa época, no las últimas N del calendario.
+   */
+  campanasUsadas?: string[];
   /** ¿Cambia el primero al recalcular con x₀ × 0,85 y x₀ × 1,15? */
   sensibilidad: { primeroCambia: boolean; primeroConMenos15: string; primeroConMas15: string };
 };

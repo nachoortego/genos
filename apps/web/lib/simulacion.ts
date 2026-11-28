@@ -127,6 +127,7 @@ const GM_NUM: Record<GrupoMadurez, number> = {
   "5L": 5.5,
   "6c": 6,
   "6L": 6.5,
+  "7-8": 7.5,
 };
 
 function cultivares(gm: GrupoMadurez): CultivarSim[] {

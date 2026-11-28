@@ -5,5 +5,6 @@ import { CamposService } from "./campos.service";
 @Module({
   controllers: [CamposController],
   providers: [CamposService],
+  exports: [CamposService],
 })
 export class CamposModule {}

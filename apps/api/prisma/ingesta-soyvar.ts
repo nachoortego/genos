@@ -1,18 +1,26 @@
 // Ingesta de los ensayos de SoyVAR (RECSO, INTA–ASA) desde los CSV
-// "ensayos_limpios" en data/raw/soyvar-limpio/ (versionado en git). Es idempotente: la base queda igual a los archivos, y los
-// ensayos de SoyVAR que ya no estén en ningún archivo se borran.
+// "ensayos_limpios" en data/raw/soyvar-limpio/ (versionado en git). Es
+// idempotente: la base queda igual a los archivos, y los ensayos de SoyVAR que
+// ya no estén en ningún archivo se borran.
 //
 //   docker compose exec api pnpm db:ingesta [carpeta]
 //
-// Las coordenadas de las localidades no se tocan: las carga la geocodificación.
+// Las coordenadas de las localidades salen de data/localidades.csv, que escribe
+// analysis/geocodificar.py. Si falta, las localidades quedan sin coordenadas.
 import { createHash } from "node:crypto";
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { PrismaClient } from "@prisma/client";
-import { armarLote, filasComoObjetos, parsearCsv } from "../src/modules/ensayos/ingesta";
+import {
+  armarLote,
+  filasComoObjetos,
+  parsearCsv,
+  parsearLocalidades,
+} from "../src/modules/ensayos/ingesta";
 
 const FUENTE = "SOYVAR";
 const carpeta = resolve(process.argv[2] ?? join(__dirname, "../../../data/raw/soyvar-limpio"));
+const archivoLocalidades = resolve(join(__dirname, "../../../data/localidades.csv"));
 
 async function main() {
   const archivos = readdirSync(carpeta)
@@ -27,13 +35,35 @@ async function main() {
     return filasComoObjetos(parsearCsv(texto));
   });
   const lote = armarLote(filas);
+  const geo = existsSync(archivoLocalidades)
+    ? new Map(
+        parsearLocalidades(readFileSync(archivoLocalidades, "utf8")).map((l) => [l.nombre, l]),
+      )
+    : new Map();
+  if (existsSync(archivoLocalidades)) hash.update(readFileSync(archivoLocalidades, "utf8"));
+  const sinCoordenadas = lote.localidades.filter((n) => geo.get(n)?.lat == null);
 
   const prisma = new PrismaClient();
   try {
     await prisma.$transaction(
       async (tx) => {
         for (const nombre of lote.localidades) {
-          await tx.localidad.upsert({ where: { nombre }, create: { nombre }, update: {} });
+          const g = geo.get(nombre);
+          const datos = g
+            ? {
+                provincia: g.provincia,
+                lat: g.lat,
+                lon: g.lon,
+                confianza: g.confianza,
+                fuenteGeo: g.fuenteGeo,
+                revisada: g.revisada,
+              }
+            : {};
+          await tx.localidad.upsert({
+            where: { nombre },
+            create: { nombre, ...datos },
+            update: datos,
+          });
         }
         const localidadId = new Map(
           (await tx.localidad.findMany({ select: { id: true, nombre: true } })).map((l) => [
@@ -130,6 +160,11 @@ async function main() {
       `${lote.ensayos.length} ensayos (${validos} válidos), ${lote.cultivares.length} cultivares, ` +
       `${lote.localidades.length} localidades.`,
   );
+  if (sinCoordenadas.length) {
+    console.warn(
+      `Sin coordenadas (no entran en ninguna recomendación): ${sinCoordenadas.join(", ")}.`,
+    );
+  }
 }
 
 main().catch((e) => {

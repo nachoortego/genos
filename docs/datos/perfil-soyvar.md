@@ -111,4 +111,4 @@ De los 321 cultivares, 171 aparecen en 2 campañas o más y 150 en una sola.
 
 1. ~~Decidir cómo cuentan las campañas para los GM sin 2023/24 ni 2024/25.~~ Decidido: últimas N con datos.
 2. Bajar 2022/23 y, si existen, 2025/26 y los GM distintos de 4 de 2023/24 y 2024/25.
-3. Geocodificar las 112 localidades (fase 2). Hasta entonces, `localidades.lat` y `lon` quedan vacías y el motor no puede filtrar por radio.
+3. ~~Geocodificar las 112 localidades.~~ Hecho: `data/localidades.csv` (con `python3 -I analysis/geocodificar.py`). 99 quedaron con confianza alta; las 13 restantes tienen una nota y esperan revisión humana (columna `revisada`). La ingesta carga las coordenadas.

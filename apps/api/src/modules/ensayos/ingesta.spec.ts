@@ -1,6 +1,13 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { armarLote, filasComoObjetos, limpiarNombre, parsearCodigo, parsearCsv } from "./ingesta";
+import {
+  armarLote,
+  filasComoObjetos,
+  limpiarNombre,
+  parsearCodigo,
+  parsearCsv,
+  parsearLocalidades,
+} from "./ingesta";
 
 const ENCABEZADO =
   "red_id,clave_fuente,campana,localidad,grupo_madurez,epoca,n_entradas_pub,media_pub_kg_ha,valido,motivo,cultivar,clave_cultivar,rinde_kg_ha,indice_pct,sig,fuente";
@@ -132,5 +139,32 @@ describe("armarLote", () => {
   it("falla con un sig desconocido", () => {
     const malo = [ENCABEZADO, fila("25PER4L1", "A", "A", 1, "b")];
     assert.throws(() => armarLote(filasComoObjetos(parsearCsv(malo.join("\n")))), /sig/);
+  });
+});
+
+describe("parsearLocalidades", () => {
+  const ENC = "nombre,provincia,lat,lon,confianza,fuente_geo,revisada,nota";
+  it("lee coordenadas, vacíos y revisada", () => {
+    const [a, b] = parsearLocalidades(
+      `${ENC}\nPERGAMINO,Buenos Aires,-33.9,-60.57,alta,nominatim:x,true,\nAYERZA,,,,baja,,false,"dudosa, ver"`,
+    );
+    assert.deepEqual(a, {
+      nombre: "PERGAMINO",
+      provincia: "Buenos Aires",
+      lat: -33.9,
+      lon: -60.57,
+      confianza: "alta",
+      fuenteGeo: "nominatim:x",
+      revisada: true,
+    });
+    assert.equal(b.lat, null);
+    assert.equal(b.provincia, null);
+  });
+
+  it("rechaza coordenadas fuera de la Argentina", () => {
+    assert.throws(
+      () => parsearLocalidades(`${ENC}\nX,,10,-60,alta,,false,`),
+      /Coordenada inválida/,
+    );
   });
 });

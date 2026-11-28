@@ -260,3 +260,50 @@ export function armarLote(filas: Fila[]): Lote {
     filas: filas.length,
   };
 }
+
+export interface LocalidadGeo {
+  nombre: string;
+  provincia: string | null;
+  lat: number | null;
+  lon: number | null;
+  confianza: string | null;
+  fuenteGeo: string | null;
+  revisada: boolean;
+}
+
+function coord(v: string, min: number, max: number): number | null {
+  if (v.trim() === "") return null;
+  const n = Number(v);
+  if (!Number.isFinite(n) || n < min || n > max) throw new Error(`Coordenada inválida: "${v}".`);
+  return n;
+}
+
+/** data/localidades.csv, que escribe analysis/geocodificar.py. */
+export function parsearLocalidades(texto: string): LocalidadGeo[] {
+  const [encabezado, ...resto] = parsearCsv(texto);
+  if (!encabezado) return [];
+  const col = (c: string) => {
+    const i = encabezado.indexOf(c);
+    if (i < 0) throw new Error(`data/localidades.csv no tiene la columna ${c}.`);
+    return i;
+  };
+  const [nombre, provincia, lat, lon, confianza, fuente, revisada] = [
+    "nombre",
+    "provincia",
+    "lat",
+    "lon",
+    "confianza",
+    "fuente_geo",
+    "revisada",
+  ].map(col);
+  return resto.map((f) => ({
+    nombre: limpiarNombre(f[nombre]),
+    provincia: f[provincia].trim() || null,
+    // Argentina continental: latitud entre -56 y -21, longitud entre -74 y -53.
+    lat: coord(f[lat], -56, -21),
+    lon: coord(f[lon], -74, -53),
+    confianza: f[confianza].trim() || null,
+    fuenteGeo: f[fuente].trim() || null,
+    revisada: f[revisada].trim() === "true",
+  }));
+}
