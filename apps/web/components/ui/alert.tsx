@@ -6,7 +6,7 @@ import { cn } from "cn";
 // gn-alert: ícono + título + una oración que diga qué pasó y qué hacer.
 // El texto va en ink; el color del estado está en el fondo y en el ícono.
 const alertVariants = cva(
-  "flex w-full items-start gap-3 rounded-md px-4 py-3.5 text-left text-sm leading-5 text-ink",
+  "enter flex w-full items-start gap-3 rounded-2xl border border-white/70 px-4 py-3.5 text-left text-sm leading-5 text-ink shadow-[var(--glass-inner),0_4px_14px_-8px_rgb(23_51_31/0.18)]",
   {
     variants: {
       variant: {

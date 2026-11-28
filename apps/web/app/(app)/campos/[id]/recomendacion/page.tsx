@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
+import { ArrowLeft, FlaskConical, MapPin } from "lucide-react";
 import type {
   AjustesRecomendacion,
   CampanasAUsar,
@@ -12,14 +13,15 @@ import type {
   GrupoMadurez,
 } from "@boilerplate/types";
 import { useApi } from "@/lib/use-api";
-import { fmtCoord, fmtEntero, fmtKgHa } from "@/lib/formato";
+import { fmtCoord, fmtEntero, fmtKgHa, parseNumero } from "@/lib/formato";
 import { GRUPOS, GRUPOS_POR_DEFECTO, nombreGrupoCorto } from "@/lib/gm";
-import { EJEMPLO_RECOMENDACION, PRECIO_EJEMPLO } from "@/lib/ejemplo-recomendacion";
+import { COSTO_SEMILLA_USD_HA, simularRecomendacion } from "@/lib/simulacion";
 import { Alert } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Select } from "@/components/ui/select";
+import { Segmented } from "@/components/ui/segmented";
 import { Cargando, ErrorRemoto } from "@/components/estado";
 import { ResultadoGrupoView } from "@/components/resultado-grupo";
 
@@ -29,48 +31,8 @@ const ELEGIR: { valor: ElegirPor; texto: string }[] = [
   { valor: "rinde", texto: "Rinde" },
   { valor: "margen", texto: "Margen" },
 ];
-
-/** Grupo de opciones excluyentes con radios nativos, con forma de selector segmentado. */
-function Segmentado<T extends string>({
-  nombre,
-  leyenda,
-  opciones,
-  valor,
-  onChange,
-  deshabilitadas = [],
-}: {
-  nombre: string;
-  leyenda: string;
-  opciones: { valor: T; texto: string }[];
-  valor: T;
-  onChange: (v: T) => void;
-  deshabilitadas?: T[];
-}) {
-  return (
-    <fieldset className="flex flex-col gap-1.5">
-      <legend className="mb-1.5 text-sm leading-5 font-medium">{leyenda}</legend>
-      <div className="inline-flex w-fit rounded-sm border border-border-strong bg-surface-100 p-0.5">
-        {opciones.map((o) => (
-          <label
-            key={o.valor}
-            className="relative inline-flex min-h-10 cursor-pointer items-center rounded-[8px] px-3.5 text-sm font-medium text-ink-muted has-checked:bg-primary has-checked:text-primary-foreground has-disabled:cursor-not-allowed has-disabled:opacity-45 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus"
-          >
-            <input
-              type="radio"
-              name={nombre}
-              value={o.valor}
-              checked={valor === o.valor}
-              disabled={deshabilitadas.includes(o.valor)}
-              onChange={() => onChange(o.valor)}
-              className="sr-only"
-            />
-            {o.texto}
-          </label>
-        ))}
-      </div>
-    </fieldset>
-  );
-}
+// Precio de cosecha del Ministerio, junio 2026. Editable.
+const PRECIO_INICIAL = 327;
 
 function promedioDe(campo: Campo, epoca: Epoca) {
   const rs = campo.rindes.filter((r) => r.epoca === epoca);
@@ -78,128 +40,170 @@ function promedioDe(campo: Campo, epoca: Epoca) {
   return { kgHa: rs.reduce((s, r) => s + r.rindeKgHa, 0) / rs.length, n: rs.length };
 }
 
+/** Valor que se actualiza un rato después del último cambio. */
+function useDiferido<T>(valor: T, ms: number): [T, boolean] {
+  const [diferido, setDiferido] = useState(valor);
+  useEffect(() => {
+    const t = setTimeout(() => setDiferido(valor), ms);
+    return () => clearTimeout(t);
+  }, [valor, ms]);
+  return [diferido, diferido !== valor];
+}
+
 export default function RecomendacionPage() {
   const { id } = useParams<{ id: string }>();
   const { remoto, recargar } = useApi<Campo>(`/campos/${id}`);
 
-  const [epoca, setEpoca] = useState<Epoca>("primera");
+  const [epocaElegida, setEpoca] = useState<Epoca>("primera");
   const [ajustes, setAjustes] = useState<AjustesRecomendacion>({
     campanas: 5,
     radioKm: 150,
     gruposMadurez: GRUPOS_POR_DEFECTO,
     elegirPor: "ambos",
   });
-  const [precio, setPrecio] = useState(String(PRECIO_EJEMPLO.usdPorT));
+  const [precioTxt, setPrecioTxt] = useState(String(PRECIO_INICIAL));
+  const [gmVisible, setGmVisible] = useState<GrupoMadurez>("4c");
+
+  const campo = remoto.estado === "ok" ? remoto.data : null;
+  const prom = campo
+    ? { primera: promedioDe(campo, "primera"), segunda: promedioDe(campo, "segunda") }
+    : { primera: null, segunda: null };
+  const sinEpoca = (["primera", "segunda"] as Epoca[]).filter((e) => !prom[e]);
+  const epoca: Epoca =
+    sinEpoca.includes(epocaElegida) && sinEpoca.length < 2
+      ? epocaElegida === "primera"
+        ? "segunda"
+        : "primera"
+      : epocaElegida;
+  const precio = parseNumero(precioTxt);
+  const precioValido = precio !== null && precio > 0 && precio < 2000;
+
+  const pedido = useMemo(
+    () => ({ epoca, ajustes, precio: precioValido ? precio! : PRECIO_INICIAL }),
+    [epoca, ajustes, precio, precioValido],
+  );
+  const [pedidoDiferido, calculando] = useDiferido(pedido, 350);
+
+  const resultado = useMemo(
+    () =>
+      campo
+        ? simularRecomendacion(
+            campo,
+            pedidoDiferido.epoca,
+            pedidoDiferido.ajustes,
+            pedidoDiferido.precio,
+          )
+        : null,
+    [campo, pedidoDiferido],
+  );
+
+  const gruposEnResultado = resultado?.grupos.map((g) => g.grupoMadurez) ?? [];
+  const gmActivo = gruposEnResultado.includes(gmVisible) ? gmVisible : gruposEnResultado[0];
+  const grupoActivo = resultado?.grupos.find((g) => g.grupoMadurez === gmActivo);
 
   const toggleGrupo = (gm: GrupoMadurez) =>
-    setAjustes((a) => ({
-      ...a,
-      gruposMadurez: a.gruposMadurez.includes(gm)
-        ? a.gruposMadurez.filter((g) => g !== gm)
-        : GRUPOS.filter((g) => g === gm || a.gruposMadurez.includes(g)),
-    }));
+    setAjustes((a) => {
+      const activo = a.gruposMadurez.includes(gm);
+      if (activo && a.gruposMadurez.length === 1) return a; // al menos uno
+      return {
+        ...a,
+        gruposMadurez: activo
+          ? a.gruposMadurez.filter((g) => g !== gm)
+          : GRUPOS.filter((g) => g === gm || a.gruposMadurez.includes(g)),
+      };
+    });
 
   if (remoto.estado === "cargando") return <Cargando filas={6} etiqueta="Cargando el campo" />;
-  if (remoto.estado === "error") {
+  if (remoto.estado === "error" || !campo) {
     return (
       <ErrorRemoto
-        titulo={remoto.status === 404 ? "No encontramos este campo" : "No pudimos traer el campo"}
-        mensaje={remoto.mensaje}
-        onReintentar={remoto.status === 404 ? undefined : recargar}
+        titulo={
+          remoto.estado === "error" && remoto.status === 404
+            ? "No encontramos este campo"
+            : "No pudimos traer el campo"
+        }
+        mensaje={remoto.estado === "error" ? remoto.mensaje : ""}
+        onReintentar={remoto.estado === "error" && remoto.status === 404 ? undefined : recargar}
       />
     );
   }
 
-  const campo = remoto.data;
-  const prom = { primera: promedioDe(campo, "primera"), segunda: promedioDe(campo, "segunda") };
-  const sinEpoca: Epoca[] = (["primera", "segunda"] as Epoca[]).filter((e) => !prom[e]);
-  const epocaActiva =
-    sinEpoca.includes(epoca) && sinEpoca.length < 2
-      ? sinEpoca[0] === "primera"
-        ? "segunda"
-        : "primera"
-      : epoca;
-  const ejemplo = EJEMPLO_RECOMENDACION;
-
   return (
-    <div className="flex flex-col gap-10">
-      <div>
+    <div className="flex flex-col gap-8">
+      <div className="enter">
         <Link
-          href={`/campos/${campo.id}`}
-          className="text-sm font-medium text-link hover:underline"
+          href="/campos"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-muted transition-colors hover:text-ink"
         >
-          {campo.nombre}
+          <ArrowLeft strokeWidth={1.75} className="size-4" aria-hidden />
+          Campos
         </Link>
-        <h1 className="mt-2 text-[36px] leading-[42px] font-semibold tracking-[-0.02em]">
-          Recomendación
+        <h1 className="mt-3 text-[clamp(2.25rem,4.6vw,3.5rem)] leading-[0.95] font-bold tracking-[-0.045em]">
+          {campo.nombre}
+          <br />
+          <span className="text-ink-muted">Qué sembrar.</span>
         </h1>
-        <dl className="mt-4 grid max-w-[640px] grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm leading-5">
-          <dt className="text-ink-muted">Ubicación</dt>
-          <dd className="num">
-            {fmtCoord(campo.lat)}, {fmtCoord(campo.lon)}
-          </dd>
-          {(["primera", "segunda"] as Epoca[]).map((e) => (
-            <div key={e} className="contents">
-              <dt className="text-ink-muted">Rinde de {e}</dt>
-              <dd className="num">
-                {prom[e]
-                  ? `${fmtKgHa(Math.round(prom[e]!.kgHa))} de promedio en ${prom[e]!.n} ${prom[e]!.n === 1 ? "campaña" : "campañas"}`
-                  : "Sin rindes cargados"}
-              </dd>
-            </div>
-          ))}
-        </dl>
+        <div className="mt-5 flex flex-wrap items-center gap-2 text-sm">
+          <Badge variant="neutral">
+            <MapPin strokeWidth={1.75} className="size-3.5" aria-hidden />
+            <span className="num">
+              {fmtCoord(campo.lat)}, {fmtCoord(campo.lon)}
+            </span>
+          </Badge>
+          {(["primera", "segunda"] as Epoca[]).map((e) =>
+            prom[e] ? (
+              <Badge key={e} variant="neutral">
+                De {e}: <span className="num">{fmtKgHa(Math.round(prom[e]!.kgHa))}</span> en{" "}
+                {prom[e]!.n} {prom[e]!.n === 1 ? "campaña" : "campañas"}
+              </Badge>
+            ) : null,
+          )}
+          <Link
+            href={`/campos/${campo.id}`}
+            className="ml-1 text-sm font-medium text-link hover:underline"
+          >
+            Editar campo
+          </Link>
+        </div>
       </div>
 
-      <form
-        className="flex flex-col gap-6 rounded-lg border border-border bg-surface-100 p-5 sm:p-6"
-        onSubmit={(e) => e.preventDefault()}
-      >
-        <h2 className="text-lg leading-6 font-semibold">Ajustes</h2>
-        <div className="flex flex-wrap gap-x-10 gap-y-6">
-          <Segmentado
+      <Card className="enter-glass flex flex-col gap-6" style={{ "--i": 1 } as React.CSSProperties}>
+        <div className="flex flex-wrap gap-x-10 gap-y-5">
+          <Segmented
             nombre="epoca"
             leyenda="Época"
             opciones={[
               { valor: "primera", texto: "Primera" },
               { valor: "segunda", texto: "Segunda" },
             ]}
-            valor={epocaActiva}
+            valor={epoca}
             onChange={setEpoca}
             deshabilitadas={sinEpoca}
           />
-          <Segmentado
+          <Segmented
             nombre="elegir"
             leyenda="Elegir por"
             opciones={ELEGIR}
             valor={ajustes.elegirPor}
             onChange={(v) => setAjustes((a) => ({ ...a, elegirPor: v }))}
           />
+          <Segmented
+            nombre="campanas"
+            leyenda="Campañas"
+            opciones={CAMPANAS.map((c) => ({ valor: String(c), texto: c }))}
+            valor={String(ajustes.campanas)}
+            onChange={(v) => setAjustes((a) => ({ ...a, campanas: Number(v) as CampanasAUsar }))}
+          />
         </div>
 
-        <div className="grid gap-6 sm:grid-cols-3">
-          <Field id="campanas" label="Campañas a usar" help="Las más recientes de SoyVAR.">
-            <Select
-              id="campanas"
-              value={ajustes.campanas}
-              onChange={(e) =>
-                setAjustes((a) => ({ ...a, campanas: Number(e.target.value) as CampanasAUsar }))
-              }
-            >
-              {CAMPANAS.map((n) => (
-                <option key={n} value={n}>
-                  {n} campañas
-                </option>
-              ))}
-            </Select>
-          </Field>
-          <div className="flex flex-col gap-1.5">
+        <div className="grid gap-6 sm:grid-cols-2">
+          <div className="flex flex-col gap-2">
             <label
               htmlFor="radio"
               className="flex items-baseline justify-between text-sm leading-5 font-medium"
             >
               Radio de búsqueda
-              <output htmlFor="radio" className="num font-medium">
+              <output htmlFor="radio" className="num text-base font-semibold">
                 {fmtEntero(ajustes.radioKm)} km
               </output>
             </label>
@@ -211,7 +215,7 @@ export default function RecomendacionPage() {
               step={10}
               value={ajustes.radioKm}
               onChange={(e) => setAjustes((a) => ({ ...a, radioKm: Number(e.target.value) }))}
-              className="mt-3 h-11 w-full cursor-pointer accent-[var(--primary)]"
+              className="h-10 w-full cursor-pointer accent-[var(--brand-verde)]"
               aria-describedby="radio-help"
             />
             <span id="radio-help" className="text-[13px] leading-[18px] text-ink-muted">
@@ -221,20 +225,22 @@ export default function RecomendacionPage() {
           <Field
             id="precio"
             label="Precio de la soja, USD/t"
-            help="Neto al productor. Arranca con el de cosecha del Ministerio, junio 2026."
+            error={precioValido ? undefined : "Escribí un precio en USD por tonelada."}
+            help={`Neto al productor. Semilla de referencia: ${fmtEntero(COSTO_SEMILLA_USD_HA[epoca])} USD/ha.`}
           >
             <Input
               id="precio"
               mono
               inputMode="decimal"
-              value={precio}
-              onChange={(e) => setPrecio(e.target.value)}
+              aria-invalid={!precioValido || undefined}
+              value={precioTxt}
+              onChange={(e) => setPrecioTxt(e.target.value)}
             />
           </Field>
         </div>
 
         <fieldset>
-          <legend className="mb-2 text-sm leading-5 font-medium">Grupos de madurez</legend>
+          <legend className="mb-2.5 text-sm leading-5 font-medium">Grupos de madurez</legend>
           <div className="flex flex-wrap gap-2">
             {GRUPOS.map((gm) => {
               const activo = ajustes.gruposMadurez.includes(gm);
@@ -244,7 +250,7 @@ export default function RecomendacionPage() {
                   type="button"
                   aria-pressed={activo}
                   onClick={() => toggleGrupo(gm)}
-                  className="num inline-flex min-h-10 cursor-pointer items-center rounded-full border border-border-strong px-3.5 text-sm text-ink-muted aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground"
+                  className="pane num inline-flex h-10 cursor-pointer items-center rounded-full px-4 text-sm text-ink-muted transition-[transform,background,color,box-shadow] duration-500 ease-[var(--spring)] hover:-translate-y-px hover:text-ink active:scale-95 aria-pressed:bg-gradient-to-b aria-pressed:from-[var(--primary-hover)] aria-pressed:to-[var(--primary)] aria-pressed:text-primary-foreground aria-pressed:shadow-[0_6px_16px_-6px_rgb(23_51_31/0.5)]"
                 >
                   {nombreGrupoCorto(gm)}
                 </button>
@@ -252,47 +258,92 @@ export default function RecomendacionPage() {
             })}
           </div>
         </fieldset>
+      </Card>
 
-        <div className="flex flex-col items-start gap-2 border-t border-border pt-5">
-          <Button type="submit" disabled aria-describedby="motor-pendiente">
-            Ver recomendación
-          </Button>
-          <p id="motor-pendiente" className="text-[13px] leading-[18px] text-ink-muted">
-            Se habilita cuando estén cargados los ensayos de RECSO. Faltan campañas de SoyVAR para
-            armar el modelo.
-          </p>
-        </div>
-      </form>
-
-      <section className="flex flex-col gap-6" aria-labelledby="ejemplo-titulo">
-        <div className="flex flex-col gap-3">
-          <h2
-            id="ejemplo-titulo"
-            className="text-[28px] leading-[34px] font-semibold tracking-[-0.015em]"
+      <section
+        className="flex flex-col gap-6"
+        aria-labelledby="resultado-titulo"
+        aria-busy={calculando}
+      >
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <h2
+              id="resultado-titulo"
+              className="text-[32px] leading-[1.05] font-bold tracking-[-0.04em]"
+            >
+              Resultado
+            </h2>
+            {resultado && (
+              <p className="mt-1.5 text-[15px] text-ink-muted">
+                Ambiente de tu campo:{" "}
+                <span className="num font-medium text-ink">{fmtKgHa(resultado.x0.kgHa)}</span>,
+                promedio de tus rindes de {resultado.epoca}.
+              </p>
+            )}
+          </div>
+          <span
+            className={`text-sm text-ink-muted transition-opacity duration-300 ${calculando ? "opacity-100" : "opacity-0"}`}
+            aria-live="polite"
           >
-            Cómo se va a leer el resultado
-          </h2>
-          <Alert variant="info" title="Esto es un ejemplo, no el resultado de tu campo">
-            Son los números de la sección 3.4 del plan: GM IV corto, 15 ensayos de 23/24 y 24/25 con
-            todas las fechas mezcladas, y el ambiente fijo en {fmtKgHa(ejemplo.x0.kgHa)}. Los
-            ajustes de arriba no lo cambian.
-          </Alert>
+            {calculando ? "Recalculando…" : ""}
+          </span>
         </div>
 
-        {ejemplo.grupos.map((g) => (
-          <ResultadoGrupoView
-            key={g.grupoMadurez}
-            grupo={g}
-            x0={ejemplo.x0.kgHa}
-            elegirPor={ajustes.elegirPor}
-          />
-        ))}
+        <Alert variant="warning" title="Resultados simulados">
+          Todavía no hay ensayos de RECSO cargados. Los ensayos, los cultivares y los rindes de esta
+          pantalla son inventados para mostrar cómo se va a ver: no los uses para decidir.
+        </Alert>
 
-        <p className="text-xs leading-4 text-ink-muted">
-          Fuente: {ejemplo.fuente}. Datos: {ejemplo.versionDatos}. Margen sobre semilla con{" "}
-          {PRECIO_EJEMPLO.usdPorT} USD/t ({PRECIO_EJEMPLO.fuente}) y semilla de referencia regional.
-          No prometemos rindes: son lo que rindieron estos cultivares en ensayos cercanos.
-        </p>
+        {!resultado ? (
+          <Alert variant="info" title="Este campo no tiene rindes cargados">
+            Cargá al menos un rinde de primera o de segunda para ubicar el ambiente del campo.
+          </Alert>
+        ) : (
+          <div
+            className={`flex flex-col gap-6 transition-[opacity,filter] duration-300 ${calculando ? "opacity-50 blur-[1px]" : ""}`}
+          >
+            {resultado.avisos.map((a) => (
+              <Alert key={a} variant="info">
+                {a}
+              </Alert>
+            ))}
+
+            {gruposEnResultado.length > 1 && (
+              <Segmented
+                nombre="gm-visible"
+                opciones={resultado.grupos.map((g) => ({
+                  valor: g.grupoMadurez,
+                  texto: (
+                    <>
+                      <span
+                        aria-hidden
+                        className={`size-2 rounded-full ${g.estado === "ok" && g.ranking.length ? "bg-[var(--brand-verde)]" : "bg-[var(--warning)]"}`}
+                      />
+                      GM {nombreGrupoCorto(g.grupoMadurez)}
+                    </>
+                  ),
+                }))}
+                valor={gmActivo}
+                onChange={setGmVisible}
+              />
+            )}
+
+            {grupoActivo && (
+              <ResultadoGrupoView
+                key={`${grupoActivo.grupoMadurez}-${pedidoDiferido.epoca}`}
+                grupo={grupoActivo}
+                x0={resultado.x0.kgHa}
+                elegirPor={pedidoDiferido.ajustes.elegirPor}
+              />
+            )}
+
+            <p className="flex items-start gap-2 text-xs leading-4 text-ink-muted">
+              <FlaskConical strokeWidth={1.75} className="size-4 shrink-0" aria-hidden />
+              Fuente prevista: {resultado.fuente}. Datos: {resultado.versionDatos}. No prometemos
+              rindes: el resultado muestra lo que rindieron los cultivares en ensayos cercanos.
+            </p>
+          </div>
+        )}
       </section>
     </div>
   );

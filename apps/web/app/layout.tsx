@@ -12,21 +12,20 @@ export const viewport: Viewport = {
   themeColor: "#17331F",
 };
 
-// Tema según la preferencia del sistema, antes de pintar (los tokens de Genos
-// cambian con data-theme en <html>).
-const THEME_SCRIPT = `(function(){try{var m=window.matchMedia("(prefers-color-scheme: dark)");var a=function(){document.documentElement.dataset.theme=m.matches?"dark":"light"};a();m.addEventListener("change",a)}catch(e){}})();`;
-
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="es-AR" data-theme="light" suppressHydrationWarning>
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
-      </head>
+    // Modo claro fijo: la estética de vidrio está pensada sobre crema.
+    <html lang="es-AR" data-theme="light">
       <body>
+        <div className="genos-backdrop" aria-hidden>
+          <div className="orb orb-a" />
+          <div className="orb orb-b" />
+          <div className="orb orb-c" />
+        </div>
         <AuthProvider>{children}</AuthProvider>
       </body>
     </html>

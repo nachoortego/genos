@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 import { useParams, useRouter } from "next/navigation";
 import type { Campo, CampoInput } from "@boilerplate/types";
 import { useAuth } from "@/lib/auth-context";
@@ -59,12 +60,18 @@ export default function EditarCampoPage() {
 
   return (
     <div className="flex flex-col gap-8">
-      <div>
-        <Link href="/campos" className="text-sm font-medium text-link hover:underline">
+      <div className="enter">
+        <Link
+          href="/campos"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-muted transition-colors hover:text-ink"
+        >
+          <ArrowLeft strokeWidth={1.75} className="size-4" aria-hidden />
           Campos
         </Link>
-        <h1 className="mt-2 text-[36px] leading-[42px] font-semibold tracking-[-0.02em]">
+        <h1 className="mt-3 text-[clamp(2.25rem,4.6vw,3.5rem)] leading-[0.95] font-bold tracking-[-0.045em]">
           {remoto.estado === "ok" ? remoto.data.nombre : "Campo"}
+          <br />
+          <span className="text-ink-muted">Editar.</span>
         </h1>
       </div>
 
@@ -82,7 +89,7 @@ export default function EditarCampoPage() {
         <>
           <div className="flex flex-wrap gap-2">
             <Button variant="secondary" asChild>
-              <Link href={`/campos/${id}/recomendacion`}>Ver recomendación</Link>
+              <Link href={`/campos/${id}/recomendacion`}>Ver qué sembrar</Link>
             </Button>
           </div>
           {guardado && (
@@ -98,14 +105,14 @@ export default function EditarCampoPage() {
             textoGuardar="Guardar cambios"
           />
 
-          <section className="max-w-[760px] border-t border-border pt-8">
-            <h2 className="text-lg leading-6 font-semibold">Borrar campo</h2>
+          <section className="max-w-[820px] border-t border-ink/10 pt-8">
+            <h2 className="text-xl leading-6 font-bold tracking-[-0.025em]">Borrar campo</h2>
             {!confirmarBorrado ? (
               <div className="mt-3 flex flex-col items-start gap-3">
                 <p className="text-sm leading-5 text-ink-muted">
                   Se borran el campo y todos sus rindes.
                 </p>
-                <Button variant="ghost" size="sm" onClick={() => setConfirmarBorrado(true)}>
+                <Button variant="danger" size="sm" onClick={() => setConfirmarBorrado(true)}>
                   Borrar campo
                 </Button>
               </div>

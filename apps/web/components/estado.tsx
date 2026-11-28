@@ -7,7 +7,7 @@ export function Cargando({ filas = 3, etiqueta }: { filas?: number; etiqueta: st
     <div role="status" aria-live="polite" className="flex flex-col gap-3">
       <span className="sr-only">{etiqueta}</span>
       {Array.from({ length: filas }, (_, i) => (
-        <div key={i} className="h-12 animate-pulse rounded-md bg-surface-200" />
+        <div key={i} className="pane h-14 animate-pulse rounded-3xl" />
       ))}
     </div>
   );

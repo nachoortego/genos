@@ -1,15 +1,20 @@
+"use client";
+
 import * as React from "react";
 import { cn } from "cn";
 
-// gn-card: radio lg, borde decorativo y sombra 1. Preferí bordes a sombras.
-function Card({ className, ...props }: React.ComponentProps<"div">) {
+/** Tarjeta de vidrio con brillo que sigue al mouse. */
+function Card({ className, onPointerMove, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="card"
-      className={cn(
-        "rounded-lg border border-border bg-card p-5 text-card-foreground shadow-card",
-        className,
-      )}
+      onPointerMove={(e) => {
+        const r = e.currentTarget.getBoundingClientRect();
+        e.currentTarget.style.setProperty("--mx", `${e.clientX - r.left}px`);
+        e.currentTarget.style.setProperty("--my", `${e.clientY - r.top}px`);
+        onPointerMove?.(e);
+      }}
+      className={cn("glass shine rounded-[2rem] p-6 text-card-foreground", className)}
       {...props}
     />
   );

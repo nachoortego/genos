@@ -1,20 +1,24 @@
 "use client";
 
+/* eslint-disable @next/next/no-img-element -- foto de Unsplash enlazada desde su CDN */
+
 import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import { ShieldCheck, Sprout } from "lucide-react";
 import { AuthError, useAuth } from "@/lib/auth-context";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Field } from "@/components/ui/field";
 import { Alert } from "@/components/ui/alert";
-import { Logotipo } from "@/components/logo";
+import { Card } from "@/components/ui/card";
+import { Isotipo, Logotipo } from "@/components/logo";
 
 type View = "login" | "signup" | "reset";
 
 const TITLES: Record<View, string> = {
-  login: "Ingresar",
-  signup: "Crear cuenta",
-  reset: "Recuperar contraseña",
+  login: "Entrá a Genos",
+  signup: "Creá tu cuenta",
+  reset: "Recuperá tu contraseña",
 };
 
 const SUBMIT: Record<View, string> = {
@@ -23,51 +27,17 @@ const SUBMIT: Record<View, string> = {
   reset: "Enviar mail",
 };
 
-// Tres rectas que se cruzan: la idea de Genos en una figura. El orden de los
-// cultivares cambia según el ambiente. Es decorativa, no son datos.
-function Rectas() {
-  return (
-    <svg viewBox="0 0 320 160" className="w-full max-w-[360px]" aria-hidden>
-      <line x1="0" y1="150" x2="320" y2="150" stroke="var(--brand-vaina)" strokeOpacity=".35" />
-      <line x1="10" y1="112" x2="310" y2="40" stroke="var(--brand-vaina)" strokeWidth="2" />
-      <line x1="10" y1="132" x2="310" y2="22" stroke="var(--brand-verde-claro)" strokeWidth="2" />
-      <line
-        x1="10"
-        y1="100"
-        x2="310"
-        y2="62"
-        stroke="var(--brand-crema)"
-        strokeOpacity=".6"
-        strokeWidth="2"
-      />
-      <line x1="150" y1="8" x2="150" y2="150" stroke="var(--brand-amarilla)" strokeWidth="1.5" />
-      <circle
-        cx="150"
-        cy="78.4"
-        r="5"
-        fill="var(--brand-vaina)"
-        stroke="var(--brand-monte)"
-        strokeWidth="2"
-      />
-      <circle
-        cx="150"
-        cy="80.7"
-        r="5"
-        fill="var(--brand-verde-claro)"
-        stroke="var(--brand-monte)"
-        strokeWidth="2"
-      />
-      <circle
-        cx="150"
-        cy="82.3"
-        r="5"
-        fill="var(--brand-crema)"
-        stroke="var(--brand-monte)"
-        strokeWidth="2"
-      />
-    </svg>
-  );
-}
+// Usuarios del seed de desarrollo (apps/api/prisma/seed.ts). Sólo existen en
+// modo demo, sin Firebase: en el VPS estos botones no se muestran.
+const DEMO = {
+  user: { email: "user@user.com", password: "user123" },
+  admin: { email: "admin@admin.com", password: "admin123" },
+} as const;
+
+// Foto de Mihajlo Sivč en Unsplash (licencia Unsplash), enlazada desde su CDN.
+const FOTO =
+  "https://images.unsplash.com/photo-1779043152010-3591365838aa?auto=format&fit=crop&w=1600&q=80";
+const FOTO_CREDITO = "https://unsplash.com/es/fotos/jUM_LTQfLY4";
 
 export default function HomePage() {
   const router = useRouter();
@@ -77,7 +47,7 @@ export default function HomePage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
-  const [submitting, setSubmitting] = useState(false);
+  const [enviando, setEnviando] = useState<null | "form" | "user" | "admin">(null);
 
   useEffect(() => {
     if (user) router.replace("/campos");
@@ -91,11 +61,26 @@ export default function HomePage() {
     setNotice("");
   };
 
+  const entrarDemo = async (quien: "user" | "admin") => {
+    setError("");
+    setEnviando(quien);
+    try {
+      await login(DEMO[quien].email, DEMO[quien].password);
+    } catch (err) {
+      setError(
+        err instanceof AuthError
+          ? `${err.message} Corré el seed de desarrollo para crear los usuarios de demo.`
+          : "No se pudo entrar.",
+      );
+      setEnviando(null);
+    }
+  };
+
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError("");
     setNotice("");
-    setSubmitting(true);
+    setEnviando("form");
     try {
       if (view === "login") {
         await login(email, password);
@@ -114,38 +99,100 @@ export default function HomePage() {
     } catch (err) {
       setError(err instanceof AuthError ? err.message : "No se pudo completar la operación.");
     } finally {
-      setSubmitting(false);
+      setEnviando(null);
     }
   };
 
+  const demo = mode === "demo" && view === "login";
+
   return (
-    <main className="grid min-h-dvh lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-      <section className="flex flex-col justify-between gap-12 bg-[var(--brand-monte)] px-6 py-10 text-[var(--brand-crema)] sm:px-10 lg:px-16 lg:py-14">
-        <Logotipo height={36} negativo />
-        <div className="max-w-[34rem]">
-          <h1 className="text-[36px] leading-[42px] font-semibold tracking-[-0.02em] sm:text-[48px] sm:leading-[54px] sm:tracking-[-0.025em]">
-            El cultivar para tu campo, con los ensayos que tiene cerca.
-          </h1>
-          <p className="mt-6 max-w-[30rem] text-lg leading-7 opacity-85">
-            Genos ordena los cultivares de soja según cómo rindieron en los ensayos de RECSO
-            cercanos, en ambientes como el tuyo. Cada número muestra de qué ensayos sale.
-          </p>
+    <main className="grid min-h-dvh gap-3.5 p-3.5 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+      {/* Foto: la soja es lo primero que se ve */}
+      <section className="enter-glass relative isolate flex min-h-[46vh] flex-col justify-between overflow-hidden rounded-[2rem] p-6 text-[var(--brand-crema)] shadow-[0_24px_48px_-16px_rgb(23_51_31/0.35)] sm:p-9 lg:min-h-0">
+        <img
+          src={FOTO}
+          alt="Lote de soja en V, con las hileras hacia el horizonte"
+          className="absolute inset-0 -z-20 size-full animate-[genos-kenburns_14s_var(--ease)_both] object-cover object-bottom"
+        />
+        <div
+          aria-hidden
+          className="absolute inset-0 -z-10 bg-gradient-to-t from-[var(--brand-monte)] via-[var(--brand-monte)]/45 to-[var(--brand-monte)]/10"
+        />
+        <div className="enter" style={{ "--i": 2 } as React.CSSProperties}>
+          <Logotipo height={34} negativo />
         </div>
-        <Rectas />
+        <div>
+          <h1
+            className="enter text-[clamp(2.25rem,4.8vw,4rem)] leading-[0.95] font-bold tracking-[-0.045em]"
+            style={{ "--i": 3 } as React.CSSProperties}
+          >
+            Elegí el cultivar.
+            <br />
+            <span className="text-[var(--brand-vaina)]">Con los ensayos de al lado.</span>
+          </h1>
+          <p
+            className="enter mt-5 max-w-[34rem] text-lg leading-snug font-medium tracking-[-0.01em] text-[var(--brand-crema)]/85"
+            style={{ "--i": 4 } as React.CSSProperties}
+          >
+            Genos ordena los cultivares de soja según cómo rindieron en los ensayos de RECSO cerca
+            de tu campo. Cada número muestra de qué ensayos sale.
+          </p>
+          <a
+            href={FOTO_CREDITO}
+            target="_blank"
+            rel="noreferrer"
+            className="mt-6 inline-block text-xs text-[var(--brand-crema)]/60 hover:text-[var(--brand-crema)]"
+          >
+            Foto: Mihajlo Sivč en Unsplash
+          </a>
+        </div>
       </section>
 
-      <section className="flex items-center justify-center px-6 py-12 sm:px-10">
-        <div className="w-full max-w-sm">
-          <h2 className="text-[28px] leading-[34px] font-semibold tracking-[-0.015em]">
-            {TITLES[view]}
-          </h2>
-          {mode === "demo" && (
-            <p className="mt-2 text-sm leading-5 text-ink-muted">
-              Modo demo, sin Firebase. Usuarios de prueba: admin@admin.com / admin123 y
-              user@user.com / user123.
+      {/* Ingreso */}
+      <section className="flex items-center justify-center px-1 py-8 sm:px-6">
+        <Card
+          className="enter-glass w-full max-w-[26rem] px-6 pt-9 pb-7 sm:px-8"
+          style={{ "--i": 2 } as React.CSSProperties}
+        >
+          <div className="flex flex-col items-center text-center">
+            <div className="float">
+              <Isotipo size={56} />
+            </div>
+            <h2 className="mt-5 text-[28px] leading-[1.05] font-bold tracking-[-0.035em]">
+              {TITLES[view]}
+            </h2>
+            <p className="mt-2 text-[15px] text-ink-muted">
+              {demo
+                ? "Probala con un usuario de demo, en un clic."
+                : "Tus campos y tus rindes son privados."}
             </p>
+          </div>
+
+          {demo && (
+            <div className="mt-7 flex flex-col gap-2.5">
+              <Button onClick={() => entrarDemo("user")} disabled={enviando !== null}>
+                <Sprout strokeWidth={1.75} aria-hidden />
+                {enviando === "user" ? "Entrando…" : "Entrar como productor"}
+              </Button>
+              <Button
+                variant="secondary"
+                onClick={() => entrarDemo("admin")}
+                disabled={enviando !== null}
+              >
+                <ShieldCheck strokeWidth={1.75} aria-hidden />
+                {enviando === "admin" ? "Entrando…" : "Entrar como admin"}
+              </Button>
+              <div className="my-3 flex items-center gap-3 text-xs text-ink-subtle">
+                <span className="h-px flex-1 bg-ink/10" />o con tu email
+                <span className="h-px flex-1 bg-ink/10" />
+              </div>
+            </div>
           )}
-          <form className="mt-8 flex flex-col gap-5" onSubmit={onSubmit}>
+
+          <form
+            className={demo ? "flex flex-col gap-4" : "mt-7 flex flex-col gap-4"}
+            onSubmit={onSubmit}
+          >
             <Field id="email" label="Email">
               <Input
                 id="email"
@@ -175,12 +222,18 @@ export default function HomePage() {
             )}
             {error && <Alert variant="danger">{error}</Alert>}
             {notice && <Alert variant="success">{notice}</Alert>}
-            <Button type="submit" className="w-full" disabled={submitting}>
-              {submitting ? "Un momento…" : SUBMIT[view]}
+            <Button
+              type="submit"
+              variant={demo ? "secondary" : "default"}
+              className="w-full"
+              disabled={enviando !== null}
+            >
+              {enviando === "form" ? "Un momento…" : SUBMIT[view]}
             </Button>
           </form>
+
           {mode === "firebase" && (
-            <div className="mt-6 flex flex-col items-start gap-3 text-sm">
+            <div className="mt-5 flex flex-col items-center gap-2 text-sm">
               {view === "login" ? (
                 <>
                   <Button variant="link" onClick={() => goTo("signup")}>
@@ -197,7 +250,7 @@ export default function HomePage() {
               )}
             </div>
           )}
-        </div>
+        </Card>
       </section>
     </main>
   );

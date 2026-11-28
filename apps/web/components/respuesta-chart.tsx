@@ -4,10 +4,11 @@ import { useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
 import { fmtEntero, fmtKgHa } from "@/lib/formato";
 
 export type Recta = { cultivar: string; a: number; b: number };
+export type Punto = { x: number; y: number; etiqueta: string };
 
-// Colores de serie en el orden del design system (data-1 a data-6). El color
+// Colores de serie en el orden del design system (data-1 a data-5). El color
 // sigue al cultivar (su posición en el ranking), nunca se reasigna.
-const SERIES = [
+export const SERIES = [
   "var(--data-1)",
   "var(--data-2)",
   "var(--data-3)",
@@ -15,10 +16,10 @@ const SERIES = [
   "var(--data-5)",
 ];
 
-const ALTO = 340;
-const M = { top: 28, left: 56, bottom: 44 };
+const ALTO = 360;
+const M = { top: 34, left: 56, bottom: 46 };
 
-function pasoLindo(rango: number, divisiones = 5): number {
+function pasoLindo(rango: number, divisiones: number): number {
   const crudo = rango / divisiones;
   const pot = 10 ** Math.floor(Math.log10(crudo));
   const n = crudo / pot;
@@ -33,18 +34,24 @@ function ticks(min: number, max: number, paso: number): number[] {
 
 /**
  * Rectas de Finlay–Wilkinson (rinde = a + b × media del ensayo) con el
- * ambiente del campo marcado. Muestra por qué el orden puede cambiar según el
- * ambiente: donde dos rectas se cruzan, cambia el primero.
+ * ambiente del campo marcado. Las rectas se dibujan al aparecer; al elegir un
+ * cultivar se resaltan su recta y sus ensayos.
  */
 export function RespuestaChart({
   rectas,
   x0,
   dominio,
+  seleccionado,
+  puntos = [],
+  colorSeleccionado,
   etiquetaX0 = "Tu campo",
 }: {
   rectas: Recta[];
   x0: number;
   dominio: [number, number];
+  seleccionado?: string | null;
+  puntos?: Punto[];
+  colorSeleccionado?: string;
   etiquetaX0?: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -59,14 +66,18 @@ export function RespuestaChart({
     return () => ro.disconnect();
   }, []);
 
-  const derecha = ancho < 520 ? 92 : 124;
+  const etiquetasDirectas = ancho >= 560;
+  const derecha = etiquetasDirectas ? 132 : 16;
   const plotW = ancho - M.left - derecha;
   const plotH = ALTO - M.top - M.bottom;
 
   const escala = useMemo(() => {
     const [x1, x2] = dominio;
-    const ys = rectas.flatMap((r) => [r.a + r.b * x1, r.a + r.b * x2]);
-    const pasoY = pasoLindo(Math.max(...ys) - Math.min(...ys), 8);
+    const ys = [
+      ...rectas.flatMap((r) => [r.a + r.b * x1, r.a + r.b * x2]),
+      ...puntos.map((p) => p.y),
+    ];
+    const pasoY = pasoLindo(Math.max(...ys) - Math.min(...ys), 7);
     const y1 = Math.floor(Math.min(...ys) / pasoY) * pasoY;
     const y2 = Math.ceil(Math.max(...ys) / pasoY) * pasoY;
     return {
@@ -74,12 +85,12 @@ export function RespuestaChart({
       x2,
       y1,
       y2,
-      pasoX: pasoLindo(x2 - x1),
+      pasoX: pasoLindo(x2 - x1, etiquetasDirectas ? 6 : 4),
       pasoY,
       sx: (x: number) => M.left + ((x - x1) / (x2 - x1)) * plotW,
       sy: (y: number) => M.top + plotH - ((y - y1) / (y2 - y1)) * plotH,
     };
-  }, [dominio, rectas, plotW, plotH]);
+  }, [dominio, rectas, puntos, plotW, plotH, etiquetasDirectas]);
 
   const { sx, sy } = escala;
 
@@ -89,7 +100,7 @@ export function RespuestaChart({
       .map((r, i) => ({ ...r, i, y: sy(r.a + r.b * escala.x2) }))
       .toSorted((p, q) => p.y - q.y);
     for (let k = 1; k < items.length; k++) {
-      items[k].y = Math.max(items[k].y, items[k - 1].y + 18);
+      items[k].y = Math.max(items[k].y, items[k - 1].y + 17);
     }
     return items;
   }, [rectas, sy, escala.x2]);
@@ -106,14 +117,23 @@ export function RespuestaChart({
       ? []
       : rectas.map((r, i) => ({ ...r, i, y: r.a + r.b * hoverX })).toSorted((p, q) => q.y - p.y);
 
+  // La clave cambia con las rectas: al cambiar un ajuste se vuelven a dibujar.
+  const clave = rectas.map((r) => `${r.cultivar}${r.a.toFixed(0)}${r.b.toFixed(3)}`).join("|");
+  const apagada = (c: string) => !!seleccionado && seleccionado !== c;
+  const x0Visible = x0 >= escala.x1 && x0 <= escala.x2;
+
   return (
-    <figure className="flex flex-col gap-3">
-      <ul className="flex flex-wrap gap-x-5 gap-y-1 text-sm leading-5" aria-label="Cultivares">
+    <figure className="flex flex-col gap-4">
+      <ul className="flex flex-wrap gap-x-5 gap-y-1.5 text-sm leading-5" aria-label="Cultivares">
         {rectas.map((r, i) => (
-          <li key={r.cultivar} className="flex items-center gap-2">
+          <li
+            key={r.cultivar}
+            className="flex items-center gap-2 transition-opacity duration-300"
+            style={{ opacity: apagada(r.cultivar) ? 0.4 : 1 }}
+          >
             <span
               aria-hidden
-              className="inline-block h-0.5 w-5 rounded-full"
+              className="inline-block h-[3px] w-5 rounded-full"
               style={{ background: SERIES[i % SERIES.length] }}
             />
             {r.cultivar}
@@ -123,13 +143,13 @@ export function RespuestaChart({
 
       <div ref={ref} className="relative w-full">
         <svg
+          key={clave}
           width={ancho}
           height={ALTO}
           role="img"
-          aria-label={`Rinde esperado de cada cultivar según el ambiente del ensayo, con ${etiquetaX0.toLowerCase()} en ${fmtKgHa(x0)}. Los valores están en la tabla de abajo.`}
+          aria-label={`Rinde esperado de cada cultivar según el ambiente del ensayo, con ${etiquetaX0.toLowerCase()} en ${fmtKgHa(x0)}. Los valores están en la tabla.`}
           className="block overflow-visible"
         >
-          {/* Grilla y ejes, recesivos */}
           {ticks(escala.y1, escala.y2, escala.pasoY).map((v) => (
             <g key={`y${v}`}>
               <line
@@ -137,11 +157,11 @@ export function RespuestaChart({
                 x2={M.left + plotW}
                 y1={sy(v)}
                 y2={sy(v)}
-                stroke="var(--border)"
-                strokeWidth={1}
+                stroke="var(--ink)"
+                strokeOpacity={0.07}
               />
               <text
-                x={M.left - 8}
+                x={M.left - 10}
                 y={sy(v)}
                 dy="0.32em"
                 textAnchor="end"
@@ -155,7 +175,7 @@ export function RespuestaChart({
             <text
               key={`x${v}`}
               x={sx(v)}
-              y={M.top + plotH + 18}
+              y={M.top + plotH + 20}
               textAnchor="middle"
               className="num fill-[var(--ink-muted)] text-xs"
             >
@@ -168,71 +188,101 @@ export function RespuestaChart({
             textAnchor="middle"
             className="fill-[var(--ink-muted)] text-xs"
           >
-            Ambiente del ensayo: media de todos los cultivares, kg/ha
+            Ambiente del ensayo (media de los cultivares), kg/ha
           </text>
-          <text x={M.left - 44} y={M.top - 14} className="fill-[var(--ink-muted)] text-xs">
-            Rinde del cultivar, kg/ha
+          <text x={M.left - 44} y={M.top - 18} className="fill-[var(--ink-muted)] text-xs">
+            Rinde, kg/ha
           </text>
 
-          {/* Rectas */}
           {rectas.map((r, i) => (
             <line
               key={r.cultivar}
+              pathLength={1}
               x1={sx(escala.x1)}
               y1={sy(r.a + r.b * escala.x1)}
               x2={sx(escala.x2)}
               y2={sy(r.a + r.b * escala.x2)}
               stroke={SERIES[i % SERIES.length]}
-              strokeWidth={2}
+              strokeWidth={seleccionado === r.cultivar ? 3 : 2}
               strokeLinecap="round"
+              strokeOpacity={apagada(r.cultivar) ? 0.22 : 1}
+              className="draw transition-[stroke-opacity,stroke-width] duration-300"
+              style={{ "--i": i } as React.CSSProperties}
             />
           ))}
 
-          {/* El campo: una regla vertical en tinta, la pieza que ordena todo */}
-          <line
-            x1={sx(x0)}
-            x2={sx(x0)}
-            y1={M.top - 6}
-            y2={M.top + plotH}
-            stroke="var(--ink)"
-            strokeWidth={1.5}
-          />
-          <g transform={`translate(${sx(x0)}, ${M.top - 6})`}>
-            <rect x={-58} y={-20} width={116} height={22} rx={11} fill="var(--surface-inverse)" />
-            <text
-              y={-5}
-              textAnchor="middle"
-              className="fill-[var(--ink-inverse)] text-xs font-medium"
-            >
-              {etiquetaX0}: {fmtEntero(x0)}
-            </text>
-          </g>
-          {rectas.map((r, i) => (
+          {/* Ensayos del cultivar elegido */}
+          {puntos.map((p, i) => (
             <circle
-              key={`p${r.cultivar}`}
-              cx={sx(x0)}
-              cy={sy(r.a + r.b * x0)}
+              key={`${p.etiqueta}${i}`}
+              cx={sx(p.x)}
+              cy={sy(p.y)}
               r={4.5}
-              fill={SERIES[i % SERIES.length]}
+              fill={colorSeleccionado ?? "var(--ink-muted)"}
               stroke="var(--surface-100)"
               strokeWidth={2}
-            />
-          ))}
-
-          {/* Etiquetas directas */}
-          {etiquetas.map((r) => (
-            <text
-              key={`l${r.cultivar}`}
-              x={M.left + plotW + 8}
-              y={r.y}
-              dy="0.32em"
-              className="fill-[var(--ink)] text-xs font-medium"
+              className="pop"
+              style={{ "--i": i * 0.2 - 7.5 } as React.CSSProperties}
             >
-              {r.cultivar}
-            </text>
+              <title>{p.etiqueta}</title>
+            </circle>
           ))}
 
-          {/* Capa de hover: más grande que las marcas */}
+          {x0Visible && (
+            <>
+              <line
+                x1={sx(x0)}
+                x2={sx(x0)}
+                y1={M.top - 8}
+                y2={M.top + plotH}
+                stroke="var(--ink)"
+                strokeWidth={1.5}
+                strokeDasharray="2 4"
+                strokeLinecap="round"
+              />
+              <g transform={`translate(${sx(x0)}, ${M.top - 10})`}>
+                <g className="pop">
+                  <rect x={-60} y={-22} width={120} height={24} rx={12} fill="var(--brand-monte)" />
+                  <text
+                    y={-6}
+                    textAnchor="middle"
+                    className="fill-[var(--brand-crema)] text-xs font-medium"
+                  >
+                    {etiquetaX0}: {fmtEntero(x0)}
+                  </text>
+                </g>
+              </g>
+              {rectas.map((r, i) => (
+                <circle
+                  key={`p${r.cultivar}`}
+                  cx={sx(x0)}
+                  cy={sy(r.a + r.b * x0)}
+                  r={5}
+                  fill={SERIES[i % SERIES.length]}
+                  stroke="var(--surface-100)"
+                  strokeWidth={2}
+                  opacity={apagada(r.cultivar) ? 0.25 : 1}
+                  className="pop"
+                  style={{ "--i": i } as React.CSSProperties}
+                />
+              ))}
+            </>
+          )}
+
+          {etiquetasDirectas &&
+            etiquetas.map((r) => (
+              <text
+                key={`l${r.cultivar}`}
+                x={M.left + plotW + 10}
+                y={r.y}
+                dy="0.32em"
+                opacity={apagada(r.cultivar) ? 0.35 : 1}
+                className="fill-[var(--ink)] text-xs font-medium"
+              >
+                {r.cultivar}
+              </text>
+            ))}
+
           {hoverX !== null && (
             <line
               x1={sx(hoverX)}
@@ -257,14 +307,14 @@ export function RespuestaChart({
         {hoverX !== null && (
           <div
             role="presentation"
-            className="pointer-events-none absolute top-8 z-10 min-w-[200px] rounded-md border border-border bg-surface-100 px-3 py-2 text-xs leading-5 shadow-float"
+            className="glass pointer-events-none absolute top-10 z-10 min-w-[210px] rounded-2xl px-3.5 py-2.5 text-xs leading-5"
             style={
               sx(hoverX) > ancho / 2
-                ? { right: ancho - sx(hoverX) + 12 }
-                : { left: sx(hoverX) + 12 }
+                ? { right: ancho - sx(hoverX) + 14 }
+                : { left: sx(hoverX) + 14 }
             }
           >
-            <div className="font-medium text-ink-muted">Ambiente de {fmtKgHa(hoverX)}</div>
+            <div className="mb-0.5 font-medium text-ink-muted">Ambiente de {fmtKgHa(hoverX)}</div>
             {enHover.map((r) => (
               <div key={r.cultivar} className="flex items-center justify-between gap-4">
                 <span className="flex items-center gap-2">

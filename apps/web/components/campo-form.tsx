@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Field, fieldControlProps } from "@/components/ui/field";
 import { Alert } from "@/components/ui/alert";
+import { Card } from "@/components/ui/card";
 
 // Caja de la Argentina continental: RECSO sólo tiene ensayos acá (igual que la API).
 const LIMITES = { latMin: -55.1, latMax: -21.7, lonMin: -73.6, lonMax: -53.6 };
@@ -172,172 +173,176 @@ export function CampoForm({
   };
 
   return (
-    <form onSubmit={onSubmit} noValidate className="flex max-w-[760px] flex-col gap-10">
-      <fieldset className="flex flex-col gap-5">
-        <legend className="mb-1 text-lg leading-6 font-semibold">Ubicación</legend>
-        <Field id="nombre" label="Nombre" error={errores.nombre}>
-          <Input
-            {...fieldControlProps("nombre", errores.nombre)}
-            value={nombre}
-            maxLength={80}
-            autoComplete="off"
-            placeholder="La Esperanza, lote 4"
-            onChange={(e) => setNombre(e.target.value)}
-          />
-        </Field>
-        <div className="grid gap-5 sm:grid-cols-2">
-          <Field
-            id="lat"
-            label="Latitud"
-            error={errores.lat}
-            help="Grados decimales. Podés pegar acá las coordenadas que copia Google Maps."
-          >
+    <form onSubmit={onSubmit} noValidate className="flex max-w-[820px] flex-col gap-6">
+      <Card className="enter-glass" style={{ "--i": 1 } as React.CSSProperties}>
+        <fieldset className="flex flex-col gap-5">
+          <legend className="mb-4 text-xl leading-6 font-bold tracking-[-0.025em]">
+            Ubicación
+          </legend>
+          <Field id="nombre" label="Nombre" error={errores.nombre}>
             <Input
-              {...fieldControlProps("lat", errores.lat, true)}
-              mono
-              inputMode="decimal"
+              {...fieldControlProps("nombre", errores.nombre)}
+              value={nombre}
+              maxLength={80}
               autoComplete="off"
-              placeholder="−33,8912"
-              value={lat}
-              onChange={(e) => onLat(e.target.value)}
+              onChange={(e) => setNombre(e.target.value)}
             />
           </Field>
-          <Field
-            id="lon"
-            label="Longitud"
-            error={errores.lon}
-            help="Negativa: al oeste de Greenwich."
-          >
-            <Input
-              {...fieldControlProps("lon", errores.lon, true)}
-              mono
-              inputMode="decimal"
-              autoComplete="off"
-              placeholder="−60,5731"
-              value={lon}
-              onChange={(e) => setLon(e.target.value)}
-            />
-          </Field>
-        </div>
-      </fieldset>
+          <div className="grid gap-5 sm:grid-cols-2">
+            <Field
+              id="lat"
+              label="Latitud"
+              error={errores.lat}
+              help="Grados decimales. Podés pegar acá las coordenadas que copia Google Maps."
+            >
+              <Input
+                {...fieldControlProps("lat", errores.lat, true)}
+                mono
+                inputMode="decimal"
+                autoComplete="off"
+                value={lat}
+                onChange={(e) => onLat(e.target.value)}
+              />
+            </Field>
+            <Field
+              id="lon"
+              label="Longitud"
+              error={errores.lon}
+              help="Negativa: al oeste de Greenwich."
+            >
+              <Input
+                {...fieldControlProps("lon", errores.lon, true)}
+                mono
+                inputMode="decimal"
+                autoComplete="off"
+                value={lon}
+                onChange={(e) => setLon(e.target.value)}
+              />
+            </Field>
+          </div>
+        </fieldset>
+      </Card>
 
-      <fieldset className="flex flex-col gap-4">
-        <legend className="mb-1 text-lg leading-6 font-semibold">Rindes propios de soja</legend>
-        <p className="-mt-2 max-w-[62ch] text-sm leading-5 text-ink-muted">
-          En kg/ha, por campaña y época. Dejá vacías las campañas que no sembraste o que no
-          cosechaste: no cuentan.
-        </p>
+      <Card className="enter-glass" style={{ "--i": 2 } as React.CSSProperties}>
+        <fieldset className="flex flex-col gap-4">
+          <legend className="mb-4 text-xl leading-6 font-bold tracking-[-0.025em]">
+            Rindes propios de soja
+          </legend>
+          <p className="-mt-2 max-w-[62ch] text-sm leading-5 text-ink-muted">
+            En kg/ha, por campaña y época. Dejá vacías las campañas que no sembraste o que no
+            cosechaste: no cuentan.
+          </p>
 
-        <div className="overflow-x-auto rounded-md border border-border bg-surface-100">
-          <table className="w-full border-collapse text-sm leading-5">
-            <caption className="sr-only">Rindes por campaña, en kg/ha</caption>
-            <thead>
-              <tr className="bg-surface-200 text-left">
-                <th
-                  scope="col"
-                  className="num px-3.5 py-2.5 text-xs leading-4 font-medium tracking-[0.08em] text-ink-muted uppercase"
-                >
-                  Campaña
-                </th>
-                <th
-                  scope="col"
-                  className="num px-3.5 py-2.5 text-xs leading-4 font-medium tracking-[0.08em] text-ink-muted uppercase"
-                >
-                  Primera
-                </th>
-                <th
-                  scope="col"
-                  className="num px-3.5 py-2.5 text-xs leading-4 font-medium tracking-[0.08em] text-ink-muted uppercase"
-                >
-                  Segunda
-                </th>
-                <th scope="col" className="w-12">
-                  <span className="sr-only">Quitar</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {filas.map((fila) => (
-                <tr key={fila.campana} className="border-t border-border">
-                  <th scope="row" className="num px-3.5 py-2 text-left font-medium">
-                    {fmtCampana(fila.campana)}
+          <div className="pane overflow-x-auto rounded-3xl">
+            <table className="w-full border-collapse text-sm leading-5">
+              <caption className="sr-only">Rindes por campaña, en kg/ha</caption>
+              <thead>
+                <tr className="text-left">
+                  <th
+                    scope="col"
+                    className="px-3.5 py-3 text-xs leading-4 font-medium text-ink-muted"
+                  >
+                    Campaña
                   </th>
-                  {EPOCAS.map((epoca) => {
-                    const id = `rinde-${fila.campana}-${epoca}`;
-                    const invalida = errores.celdas?.has(`${fila.campana}-${epoca}`);
-                    return (
-                      <td key={epoca} className="px-2 py-1.5">
-                        <label htmlFor={id} className="sr-only">
-                          Rinde de {epoca} en {fila.campana}, kg/ha
-                        </label>
-                        <Input
-                          id={id}
-                          mono
-                          inputMode="numeric"
-                          autoComplete="off"
-                          placeholder="kg/ha"
-                          aria-invalid={invalida || undefined}
-                          className="min-h-10 max-w-[10rem] text-right"
-                          value={fila[epoca]}
-                          onChange={(e) => setCelda(fila.campana, epoca, e.target.value)}
-                        />
-                      </td>
-                    );
-                  })}
-                  <td className="px-1 py-1.5 text-center">
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon-sm"
-                      aria-label={`Quitar la campaña ${fila.campana}`}
-                      onClick={() => quitar(fila.campana)}
-                    >
-                      <X strokeWidth={1.75} aria-hidden />
-                    </Button>
-                  </td>
+                  <th
+                    scope="col"
+                    className="px-3.5 py-3 text-xs leading-4 font-medium text-ink-muted"
+                  >
+                    Primera, kg/ha
+                  </th>
+                  <th
+                    scope="col"
+                    className="px-3.5 py-3 text-xs leading-4 font-medium text-ink-muted"
+                  >
+                    Segunda, kg/ha
+                  </th>
+                  <th scope="col" className="w-12">
+                    <span className="sr-only">Quitar</span>
+                  </th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {filas.map((fila) => (
+                  <tr key={fila.campana} className="enter border-t border-ink/5">
+                    <th scope="row" className="num px-3.5 py-2 text-left font-medium">
+                      {fmtCampana(fila.campana)}
+                    </th>
+                    {EPOCAS.map((epoca) => {
+                      const id = `rinde-${fila.campana}-${epoca}`;
+                      const invalida = errores.celdas?.has(`${fila.campana}-${epoca}`);
+                      return (
+                        <td key={epoca} className="px-2 py-1.5">
+                          <label htmlFor={id} className="sr-only">
+                            Rinde de {epoca} en {fila.campana}, kg/ha
+                          </label>
+                          <Input
+                            id={id}
+                            mono
+                            inputMode="numeric"
+                            autoComplete="off"
+                            aria-invalid={invalida || undefined}
+                            className="h-10 max-w-[10rem] text-right"
+                            value={fila[epoca]}
+                            onChange={(e) => setCelda(fila.campana, epoca, e.target.value)}
+                          />
+                        </td>
+                      );
+                    })}
+                    <td className="px-1 py-1.5 text-center">
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon-sm"
+                        aria-label={`Quitar la campaña ${fila.campana}`}
+                        onClick={() => quitar(fila.campana)}
+                      >
+                        <X strokeWidth={1.75} aria-hidden />
+                      </Button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
 
-        <div className="flex flex-wrap gap-2">
-          <Button type="button" variant="secondary" size="sm" onClick={agregarCampana}>
-            <Plus strokeWidth={1.75} aria-hidden />
-            Agregar una campaña anterior
-          </Button>
-          {proximaMasNueva && (
-            <Button type="button" variant="ghost" size="sm" onClick={agregarMasNueva}>
+          <div className="flex flex-wrap gap-2">
+            <Button type="button" variant="secondary" size="sm" onClick={agregarCampana}>
               <Plus strokeWidth={1.75} aria-hidden />
-              Agregar una campaña más nueva
+              Agregar una campaña anterior
             </Button>
+            {proximaMasNueva && (
+              <Button type="button" variant="ghost" size="sm" onClick={agregarMasNueva}>
+                <Plus strokeWidth={1.75} aria-hidden />
+                Agregar una campaña más nueva
+              </Button>
+            )}
+          </div>
+
+          {errores.rindes && (
+            <p className="text-[13px] leading-[18px] font-medium text-danger">{errores.rindes}</p>
           )}
-        </div>
 
-        {errores.rindes && (
-          <p className="text-[13px] leading-[18px] font-medium text-danger">{errores.rindes}</p>
-        )}
-
-        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm leading-5">
-          {EPOCAS.map((epoca) => {
-            const p = promedios[epoca];
-            return (
-              <div key={epoca} className="contents">
-                <dt className="text-ink-muted">Promedio de {epoca}</dt>
-                <dd className="num">
-                  {p
-                    ? `${fmtKgHa(Math.round(p.kgHa))} en ${p.n} ${p.n === 1 ? "campaña" : "campañas"}`
-                    : "Sin datos"}
-                </dd>
-              </div>
-            );
-          })}
-        </dl>
-        <p className="text-[13px] leading-[18px] text-ink-muted">
-          El promedio es una referencia. Para ubicar tu campo entre los ensayos, Genos compara cada
-          campaña con los ensayos cercanos de esa misma campaña.
-        </p>
-      </fieldset>
+          <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm leading-5">
+            {EPOCAS.map((epoca) => {
+              const p = promedios[epoca];
+              return (
+                <div key={epoca} className="contents">
+                  <dt className="text-ink-muted">Promedio de {epoca}</dt>
+                  <dd className="num">
+                    {p
+                      ? `${fmtKgHa(Math.round(p.kgHa))} en ${p.n} ${p.n === 1 ? "campaña" : "campañas"}`
+                      : "Sin datos"}
+                  </dd>
+                </div>
+              );
+            })}
+          </dl>
+          <p className="text-[13px] leading-[18px] text-ink-muted">
+            El promedio es una referencia. Para ubicar tu campo entre los ensayos, Genos compara
+            cada campaña con los ensayos cercanos de esa misma campaña.
+          </p>
+        </fieldset>
+      </Card>
 
       {errorServidor && (
         <Alert variant="danger" title="No se guardó el campo">

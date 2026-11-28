@@ -1,63 +1,60 @@
 "use client";
 
 import { Fragment, useState } from "react";
-import { ChevronDown, ChevronRight, Info, TriangleAlert } from "lucide-react";
+import { ChevronRight, Info, TriangleAlert } from "lucide-react";
 import type { ElegirPor, ResultadoCultivar, ResultadoGrupo } from "@boilerplate/types";
 import { fmtCampana, fmtDecimal, fmtEntero } from "@/lib/formato";
 import { nombreGrupo } from "@/lib/gm";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
-import { RespuestaChart } from "@/components/respuesta-chart";
+import { Card } from "@/components/ui/card";
+import { RespuestaChart, SERIES } from "@/components/respuesta-chart";
 
-const TH =
-  "num px-3.5 py-2.5 text-xs leading-4 font-medium tracking-[0.08em] whitespace-nowrap text-ink-muted uppercase";
+const TH = "px-3.5 py-3 text-xs leading-4 font-medium whitespace-nowrap text-ink-muted";
+const EN_GRAFICO = 5;
+
+const n = (v: number | null, f: (x: number) => string) => (v === null ? "—" : f(v));
 
 function Ensayos({ c }: { c: ResultadoCultivar }) {
   if (!c.ensayos.length) {
-    return (
-      <p className="sticky left-3.5 max-w-[min(60ch,80vw)] text-sm leading-5 text-ink-muted">
-        Este ejemplo no trae la lista de ensayos. Con los datos cargados, acá aparece cada ensayo
-        que sostiene el resultado: código, campaña, localidad, distancia, rinde, media y
-        significancia.
-      </p>
-    );
+    return <p className="text-sm text-ink-muted">Este cultivar no tiene ensayos para listar.</p>;
   }
   return (
-    <table className="w-full border-collapse text-sm leading-5">
-      <caption className="sr-only">Ensayos de {c.cultivar}</caption>
-      <thead>
-        <tr className="text-left">
-          {["Ensayo", "Campaña", "Localidad", "Distancia", "Rinde", "Media", "Signif."].map((h) => (
-            <th key={h} scope="col" className={TH}>
-              {h}
-            </th>
-          ))}
-        </tr>
-      </thead>
-      <tbody>
-        {c.ensayos.map((e) => (
-          <tr key={e.codigo} className="border-t border-border">
-            <td className="num px-3.5 py-2">
-              {e.codigo}
-              {e.fechaInferida && (
-                <span
-                  className="ml-2 text-ink-muted"
-                  title="El código no trae la fecha: se asumió primera época"
-                >
-                  fecha inferida
-                </span>
-              )}
-            </td>
-            <td className="num px-3.5 py-2">{fmtCampana(e.campana)}</td>
-            <td className="px-3.5 py-2">{e.localidad}</td>
-            <td className="num px-3.5 py-2 text-right">{fmtEntero(e.distanciaKm)} km</td>
-            <td className="num px-3.5 py-2 text-right">{fmtEntero(e.rindeKgHa)}</td>
-            <td className="num px-3.5 py-2 text-right">{fmtEntero(e.mediaKgHa)}</td>
-            <td className="num px-3.5 py-2 text-center">{e.sig ?? "—"}</td>
+    <div className="overflow-x-auto">
+      <table className="w-full border-collapse text-sm leading-5">
+        <caption className="sr-only">Ensayos de {c.cultivar}</caption>
+        <thead>
+          <tr className="text-left">
+            {["Ensayo", "Campaña", "Localidad", "Distancia", "Rinde", "Media", "Signif."].map(
+              (h, i) => (
+                <th key={h} scope="col" className={`${TH} ${i >= 3 ? "text-right" : ""}`}>
+                  {h}
+                </th>
+              ),
+            )}
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {c.ensayos.map((e, i) => (
+            <tr
+              key={`${e.codigo}${i}`}
+              className="enter border-t border-ink/5"
+              style={{ "--i": Math.min(i, 12) * 0.5 } as React.CSSProperties}
+            >
+              <td className="num px-3.5 py-2">{e.codigo}</td>
+              <td className="num px-3.5 py-2">{fmtCampana(e.campana)}</td>
+              <td className="px-3.5 py-2 whitespace-nowrap">{e.localidad}</td>
+              <td className="num px-3.5 py-2 text-right">{fmtEntero(e.distanciaKm)} km</td>
+              <td className="num px-3.5 py-2 text-right font-medium">{fmtEntero(e.rindeKgHa)}</td>
+              <td className="num px-3.5 py-2 text-right text-ink-muted">
+                {fmtEntero(e.mediaKgHa)}
+              </td>
+              <td className="num px-3.5 py-2 text-right">{e.sig ?? "—"}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }
 
@@ -65,22 +62,27 @@ function TablaCultivares({
   cultivares,
   elegirPor,
   conRecomendado,
+  seleccionado,
+  onSeleccionar,
+  colores,
 }: {
   cultivares: ResultadoCultivar[];
   elegirPor: ElegirPor;
   conRecomendado: boolean;
+  seleccionado: string | null;
+  onSeleccionar: (c: string | null) => void;
+  colores: Map<string, string>;
 }) {
-  const [abierto, setAbierto] = useState<string | null>(null);
   const verRinde = elegirPor !== "margen";
   const verMargen = elegirPor !== "rinde";
   const columnas = 6 + (verRinde ? 2 : 0) + (verMargen ? 1 : 0);
 
   return (
-    <div className="overflow-x-auto rounded-md border border-border bg-surface-100">
+    <div className="pane overflow-x-auto rounded-3xl">
       <table className="w-full border-collapse text-sm leading-5">
         <thead>
-          <tr className="bg-surface-200 text-left">
-            <th scope="col" className={TH}>
+          <tr className="text-left">
+            <th scope="col" className={`${TH} pl-5`}>
               Cultivar
             </th>
             {verRinde && (
@@ -95,7 +97,7 @@ function TablaCultivares({
             )}
             {verMargen && (
               <th scope="col" className={`${TH} text-right`}>
-                Margen USD/ha
+                Margen, USD/ha
               </th>
             )}
             <th scope="col" className={`${TH} text-right`}>
@@ -110,7 +112,7 @@ function TablaCultivares({
             <th scope="col" className={`${TH} text-right`}>
               Base
             </th>
-            <th scope="col" className={`${TH} text-right`}>
+            <th scope="col" className={`${TH} pr-5 text-right`}>
               Índice
             </th>
           </tr>
@@ -118,39 +120,41 @@ function TablaCultivares({
         <tbody>
           {cultivares.map((c, i) => {
             const elegido = conRecomendado && i === 0;
-            const open = abierto === c.cultivar;
+            const open = seleccionado === c.cultivar;
+            const color = colores.get(c.cultivar);
+            const idFila = `ensayos-${c.cultivar.replace(/\W/g, "")}`;
             return (
               <Fragment key={c.cultivar}>
                 <tr
-                  aria-selected={elegido || undefined}
-                  className="border-t border-border align-top hover:bg-surface-200 aria-selected:bg-surface-200"
+                  aria-selected={open || undefined}
+                  className="enter border-t border-ink/5 align-top transition-colors duration-300 hover:bg-white/50 aria-selected:bg-white/70"
+                  style={{ "--i": i } as React.CSSProperties}
                 >
-                  <th scope="row" className="px-2 py-2 text-left align-top">
+                  <th scope="row" className="py-2 pr-2 pl-3 text-left">
                     <button
                       type="button"
                       aria-expanded={open}
-                      aria-controls={`ensayos-${i}`}
-                      onClick={() => setAbierto(open ? null : c.cultivar)}
-                      className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-sm px-1.5 text-left font-semibold whitespace-nowrap hover:bg-surface-200"
+                      aria-controls={idFila}
+                      onClick={() => onSeleccionar(open ? null : c.cultivar)}
+                      className="inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-full px-2 text-left font-semibold whitespace-nowrap transition-colors hover:bg-white"
                     >
-                      {open ? (
-                        <ChevronDown
-                          strokeWidth={1.75}
-                          className="size-[18px] text-ink-muted"
+                      <ChevronRight
+                        strokeWidth={1.75}
+                        className={`size-[18px] text-ink-muted transition-transform duration-500 ease-[var(--spring)] ${open ? "rotate-90" : ""}`}
+                        aria-hidden
+                      />
+                      {color && (
+                        <span
                           aria-hidden
-                        />
-                      ) : (
-                        <ChevronRight
-                          strokeWidth={1.75}
-                          className="size-[18px] text-ink-muted"
-                          aria-hidden
+                          className="inline-block size-2.5 rounded-full"
+                          style={{ background: color }}
                         />
                       )}
                       {c.cultivar}
                       <span className="sr-only">: {open ? "ocultar" : "ver"} sus ensayos</span>
                     </button>
                     {(elegido || c.noDistinguibleDelPrimero || c.extrapolacion) && (
-                      <div className="mt-1 flex flex-wrap gap-1.5 pl-7">
+                      <div className="mt-1 flex flex-wrap gap-1.5 pl-8">
                         {elegido && <Badge variant="accent">Recomendado</Badge>}
                         {c.noDistinguibleDelPrimero && (
                           <Badge variant="outline">No se distingue del primero</Badge>
@@ -165,24 +169,30 @@ function TablaCultivares({
                   </th>
                   {verRinde && (
                     <>
-                      <td className="num px-3.5 py-3 text-right font-medium">
-                        {fmtEntero(c.rindeEsperadoKgHa)}
+                      <td className="num px-3.5 py-3.5 text-right font-semibold">
+                        {n(c.rindeEsperadoKgHa, fmtEntero)}
                       </td>
-                      <td className="num px-3.5 py-3 text-right whitespace-nowrap text-ink-muted">
-                        {fmtEntero(c.intervalo80[0])} a {fmtEntero(c.intervalo80[1])}
+                      <td className="num px-3.5 py-3.5 text-right whitespace-nowrap text-ink-muted">
+                        {c.intervalo80
+                          ? `${fmtEntero(c.intervalo80[0])} a ${fmtEntero(c.intervalo80[1])}`
+                          : "—"}
                       </td>
                     </>
                   )}
                   {verMargen && (
-                    <td className="num px-3.5 py-3 text-right">{fmtEntero(c.margenUsdHa)}</td>
+                    <td className="num px-3.5 py-3.5 text-right">{n(c.margenUsdHa, fmtEntero)}</td>
                   )}
-                  <td className="num px-3.5 py-3 text-right whitespace-nowrap">
+                  <td className="num px-3.5 py-3.5 text-right whitespace-nowrap">
                     {c.grupoLider.conDato
                       ? `${c.grupoLider.enLider} de ${c.grupoLider.conDato}`
                       : "sin dato"}
                   </td>
-                  <td className="num px-3.5 py-3 text-right">{fmtDecimal(c.b, 2)}</td>
-                  <td className="num px-3.5 py-3 text-right">{fmtDecimal(c.r2, 2)}</td>
+                  <td className="num px-3.5 py-3.5 text-right">
+                    {n(c.b, (v) => fmtDecimal(v, 2))}
+                  </td>
+                  <td className="num px-3.5 py-3.5 text-right">
+                    {n(c.r2, (v) => fmtDecimal(v, 2))}
+                  </td>
                   <td className="px-3.5 py-3 text-right whitespace-nowrap">
                     <span className="num block">{c.nEnsayos} ensayos</span>
                     <span className="block text-xs leading-4 text-ink-muted">
@@ -190,13 +200,13 @@ function TablaCultivares({
                       {c.nLocalidades === 1 ? "localidad" : "localidades"}
                     </span>
                   </td>
-                  <td className="num px-3.5 py-3 text-right">
-                    {c.indiceRelativoMedio === null ? "—" : fmtDecimal(c.indiceRelativoMedio, 1)}
+                  <td className="num py-3.5 pr-5 pl-3.5 text-right">
+                    {n(c.indiceRelativoMedio, (v) => fmtDecimal(v, 1))}
                   </td>
                 </tr>
                 {open && (
-                  <tr id={`ensayos-${i}`} className="border-t border-border">
-                    <td colSpan={columnas} className="bg-surface-0 px-3.5 py-4">
+                  <tr id={idFila} className="border-t border-ink/5">
+                    <td colSpan={columnas} className="bg-white/40 px-3 py-3">
                       <Ensayos c={c} />
                     </td>
                   </tr>
@@ -219,78 +229,114 @@ export function ResultadoGrupoView({
   x0: number;
   elegirPor: ElegirPor;
 }) {
+  const [seleccionado, setSeleccionado] = useState<string | null>(null);
   const titulo = nombreGrupo(grupo.grupoMadurez);
 
   if (grupo.estado !== "ok") {
     return (
-      <section className="flex flex-col gap-3">
-        <h3 className="text-[22px] leading-7 font-semibold tracking-[-0.01em]">{titulo}</h3>
-        <Alert variant="warning" title="No alcanzan los ensayos para dar un resultado">
-          {grupo.estado === "sin_ensayos"
-            ? "No hay ensayos de este grupo dentro del radio y las campañas elegidas."
-            : `Hay ensayos en ${grupo.nLocalidades} ${grupo.nLocalidades === 1 ? "localidad" : "localidades"} dentro del radio y hacen falta 3.`}{" "}
-          Probá con un radio más grande o con más campañas.
-        </Alert>
-      </section>
+      <Alert variant="warning" title={`${titulo}: no alcanzan los ensayos para dar un resultado`}>
+        {grupo.estado === "sin_ensayos"
+          ? "No hay ensayos de este grupo dentro del radio y las campañas elegidas."
+          : `Hay ensayos en ${grupo.nLocalidades} ${grupo.nLocalidades === 1 ? "localidad" : "localidades"} dentro del radio y hacen falta 3.`}{" "}
+        Probá con un radio más grande o con más campañas.
+      </Alert>
     );
   }
 
   const ordenados =
     elegirPor === "margen"
-      ? grupo.ranking.toSorted((p, q) => q.margenUsdHa - p.margenUsdHa)
+      ? grupo.ranking.toSorted((p, q) => (q.margenUsdHa ?? 0) - (p.margenUsdHa ?? 0))
       : grupo.ranking;
+  const enGrafico = grupo.ranking.slice(0, EN_GRAFICO);
+  const colores = new Map(enGrafico.map((c, i) => [c.cultivar, SERIES[i]]));
+  const todos = [...grupo.ranking, ...grupo.datosInsuficientes];
+  const elegido = todos.find((c) => c.cultivar === seleccionado);
+  const [m1, m2] = grupo.rangoMediasKgHa ?? [x0 - 1000, x0 + 1000];
+  const dominio: [number, number] = [
+    Math.floor(Math.min(m1, x0) / 250) * 250,
+    Math.ceil(Math.max(m2, x0) / 250) * 250,
+  ];
 
   return (
     <section className="flex flex-col gap-5">
-      <div>
-        <h3 className="text-[22px] leading-7 font-semibold tracking-[-0.01em]">{titulo}</h3>
-        <p className="mt-1 text-sm leading-5 text-ink-muted">
-          {grupo.nEnsayos} ensayos en {grupo.nLocalidades} localidades. Para este ambiente rinde más{" "}
-          {ordenados[0].cultivar}
-          {ordenados.some((c) => c.noDistinguibleDelPrimero)
-            ? ", aunque con estos ensayos no se distingue de los marcados abajo."
-            : "."}
-        </p>
-      </div>
-
-      <RespuestaChart
-        rectas={grupo.ranking.map((c) => ({ cultivar: c.cultivar, a: c.a, b: c.b }))}
-        x0={x0}
-        dominio={[2000, 6000]}
-      />
-      <p className="-mt-2 max-w-[72ch] text-[13px] leading-[18px] text-ink-muted">
-        Cada recta es cómo responde un cultivar al ambiente. Donde la corta la línea de tu campo
-        está su rinde esperado. Si dos rectas se cruzan, el orden cambia de un lado al otro del
-        cruce.
-      </p>
-
-      <p className="flex items-start gap-2 text-sm leading-5">
-        {grupo.sensibilidad.primeroCambia ? (
+      <p className="text-[15px] leading-6 text-ink-muted">
+        {grupo.nEnsayos} ensayos en {grupo.nLocalidades} localidades.{" "}
+        {ordenados[0] ? (
           <>
-            <TriangleAlert
-              strokeWidth={1.75}
-              className="mt-px size-5 shrink-0 text-warning"
-              aria-hidden
-            />
-            <span>
-              El primero cambia si el ambiente de tu campo es un 15 % distinto: con menos queda{" "}
-              {grupo.sensibilidad.primeroConMenos15} y con más, {grupo.sensibilidad.primeroConMas15}
-              . El orden depende de cuánto rinde tu lote frente a los ensayos.
-            </span>
+            Para el ambiente de tu campo rinde más{" "}
+            <strong className="font-semibold text-ink">{ordenados[0].cultivar}</strong>
+            {ordenados.some((c) => c.noDistinguibleDelPrimero)
+              ? ", aunque con estos ensayos no se distingue de los marcados abajo."
+              : "."}
           </>
         ) : (
-          <>
-            <Info strokeWidth={1.75} className="mt-px size-5 shrink-0 text-info" aria-hidden />
-            <span>El primero no cambia si el ambiente de tu campo es un 15 % menor o mayor.</span>
-          </>
+          "Ningún cultivar llega a 5 ensayos y 2 campañas: probá con más campañas o más radio."
         )}
       </p>
 
-      <TablaCultivares cultivares={ordenados} elegirPor={elegirPor} conRecomendado />
+      {enGrafico.length > 0 && (
+        <Card className="enter-glass p-5 sm:p-7" style={{ "--i": 1 } as React.CSSProperties}>
+          <RespuestaChart
+            rectas={enGrafico.map((c) => ({ cultivar: c.cultivar, a: c.a!, b: c.b! }))}
+            x0={x0}
+            dominio={dominio}
+            seleccionado={seleccionado}
+            colorSeleccionado={seleccionado ? colores.get(seleccionado) : undefined}
+            puntos={
+              elegido?.ensayos.map((e) => ({
+                x: e.mediaKgHa,
+                y: e.rindeKgHa,
+                etiqueta: `${e.codigo}: ${fmtEntero(e.rindeKgHa)} kg/ha con media ${fmtEntero(e.mediaKgHa)}`,
+              })) ?? []
+            }
+          />
+          <p className="mt-3 max-w-[76ch] text-[13px] leading-[18px] text-ink-muted">
+            Cada recta es cómo responde un cultivar al ambiente; se muestran los {enGrafico.length}{" "}
+            primeros. Donde la corta la línea de tu campo está su rinde esperado. Tocá un cultivar
+            en la tabla para ver sus ensayos en el gráfico.
+          </p>
+        </Card>
+      )}
+
+      {ordenados[0] && (
+        <p className="enter flex items-start gap-2 text-sm leading-5">
+          {grupo.sensibilidad.primeroCambia ? (
+            <>
+              <TriangleAlert
+                strokeWidth={1.75}
+                className="mt-px size-5 shrink-0 text-warning"
+                aria-hidden
+              />
+              <span>
+                El primero cambia si el ambiente de tu campo es un 15 % distinto: con menos queda{" "}
+                {grupo.sensibilidad.primeroConMenos15} y con más,{" "}
+                {grupo.sensibilidad.primeroConMas15}. El orden depende de cuánto rinde tu lote
+                frente a los ensayos.
+              </span>
+            </>
+          ) : (
+            <>
+              <Info strokeWidth={1.75} className="mt-px size-5 shrink-0 text-info" aria-hidden />
+              <span>El primero no cambia si el ambiente de tu campo es un 15 % menor o mayor.</span>
+            </>
+          )}
+        </p>
+      )}
+
+      {ordenados.length > 0 && (
+        <TablaCultivares
+          cultivares={ordenados}
+          elegirPor={elegirPor}
+          conRecomendado
+          seleccionado={seleccionado}
+          onSeleccionar={setSeleccionado}
+          colores={colores}
+        />
+      )}
 
       {grupo.datosInsuficientes.length > 0 && (
-        <div className="flex flex-col gap-3">
-          <h4 className="text-lg leading-6 font-semibold">Con pocos ensayos</h4>
+        <div className="mt-4 flex flex-col gap-3">
+          <h3 className="text-lg leading-6 font-semibold tracking-[-0.01em]">Con pocos ensayos</h3>
           <p className="max-w-[72ch] text-sm leading-5 text-ink-muted">
             No llegan a 5 ensayos y 2 campañas cerca de tu campo, así que no entran en el orden. Se
             muestran igual porque suelen ser los cultivares más nuevos.
@@ -299,6 +345,9 @@ export function ResultadoGrupoView({
             cultivares={grupo.datosInsuficientes}
             elegirPor={elegirPor}
             conRecomendado={false}
+            seleccionado={seleccionado}
+            onSeleccionar={setSeleccionado}
+            colores={colores}
           />
         </div>
       )}

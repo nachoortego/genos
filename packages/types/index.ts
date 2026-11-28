@@ -93,13 +93,16 @@ export type EnsayoTraza = {
 
 export type ResultadoCultivar = {
   cultivar: string;
-  /** Recta rinde = a + b × media del ensayo. */
-  a: number;
-  b: number;
-  r2: number;
-  rindeEsperadoKgHa: number;
+  /**
+   * Recta rinde = a + b × media del ensayo. Con menos de 3 ensayos no hay
+   * recta: a, b, r2, rinde esperado, intervalo y margen quedan en null.
+   */
+  a: number | null;
+  b: number | null;
+  r2: number | null;
+  rindeEsperadoKgHa: number | null;
   /** Intervalo de predicción al 80 %. */
-  intervalo80: [number, number];
+  intervalo80: [number, number] | null;
   nEnsayos: number;
   nCampanas: number;
   nLocalidades: number;
@@ -108,7 +111,7 @@ export type ResultadoCultivar = {
   indiceRelativoMedio: number | null;
   costoSemillaUsdHa: number;
   fuenteCostoSemilla: "cultivar" | "referencia_regional";
-  margenUsdHa: number;
+  margenUsdHa: number | null;
   noDistinguibleDelPrimero: boolean;
   extrapolacion: boolean;
   ensayos: EnsayoTraza[];
@@ -120,6 +123,8 @@ export type ResultadoGrupo = {
   estado: "ok" | "pocas_localidades" | "sin_ensayos";
   nLocalidades: number;
   nEnsayos: number;
+  /** Rango de medias de los ensayos elegibles (eje del gráfico). */
+  rangoMediasKgHa: [number, number] | null;
   ranking: ResultadoCultivar[];
   /** Cultivares que no llegan a 5 ensayos y 2 campañas. Se muestran igual. */
   datosInsuficientes: ResultadoCultivar[];
