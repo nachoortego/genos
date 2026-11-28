@@ -65,3 +65,117 @@ model RindeCampo {
   @@unique([campoId, campana, epoca])
   @@map("rindes_campo")
 }
+
+// ── Ensayos comparativos de RECSO (INTA–ASA), publicados en SoyVAR ──────────
+// Son datos públicos y los carga la ingesta (prisma/ingesta-soyvar.ts) desde
+// data/raw/soyvar-limpio/*.csv, que no se commitea. Ver docs/datos/perfil-soyvar.md.
+
+// Localidad tal como la nombra SoyVAR. Las coordenadas se completan en la
+// geocodificación (fase 2 del plan): hasta entonces quedan vacías.
+model Localidad {
+  id         String   @id @default(cuid())
+  nombre     String   @unique
+  provincia  String?
+  lat        Float?
+  lon        Float?
+  // "alta", "media" o "baja", según la geocodificación.
+  confianza  String?
+  fuenteGeo  String?  @map("fuente_geo")
+  revisada   Boolean  @default(false)
+  ensayos    Ensayo[]
+
+  @@map("localidades")
+}
+
+model Cultivar {
+  id         String          @id @default(cuid())
+  // Clave canónica: mayúsculas, sin espacios ni puntos (clave_cultivar del CSV).
+  clave      String          @unique
+  // El nombre publicado más frecuente.
+  nombre     String
+  empresa    String?
+  alias      CultivarAlias[]
+  resultados Resultado[]
+
+  @@map("cultivares")
+}
+
+// Cada forma en que una fuente escribió el nombre de un cultivar.
+model CultivarAlias {
+  id         String   @id @default(cuid())
+  cultivarId String   @map("cultivar_id")
+  cultivar   Cultivar @relation(fields: [cultivarId], references: [id], onDelete: Cascade)
+  alias      String
+  fuente     String
+
+  @@unique([alias, fuente])
+  @@index([cultivarId])
+  @@map("cultivares_alias")
+}
+
+model Ensayo {
+  id            String      @id @default(cuid())
+  // Código de RECSO, por ejemplo "25PER4L1I". Único en toda la red.
+  codigo        String      @unique
+  fuente        String
+  campana       String
+  localidadId   String      @map("localidad_id")
+  localidad     Localidad   @relation(fields: [localidadId], references: [id])
+  grupoMadurez  String      @map("grupo_madurez")
+  // Mapeo por default del dígito de fecha (plan, sección 1): 1 o sin dígito =
+  // primera; 2, 3 o 4 = "tardía o segunda".
+  epoca         Epoca
+  // Dígito de fecha del código (orden de la fecha de siembra). Null si no tiene.
+  ordenFecha    Int?        @map("orden_fecha")
+  // true cuando el código no trae dígito y la época se asumió primera.
+  fechaInferida Boolean     @map("fecha_inferida")
+  // Letras finales del código (sitio o manejo, hipótesis). Null si no tiene.
+  sufijo        String?
+  // Las letras de localidad del código. A veces es un sitio vecino de la
+  // localidad publicada (FON = Fontezuela en Pergamino).
+  sitioCodigo   String      @map("sitio_codigo")
+  nEntradas     Int         @map("n_entradas")
+  // Media publicada: es el índice ambiental del ensayo.
+  mediaKgHa     Float       @map("media_kg_ha")
+  valido        Boolean
+  motivo        String?
+  resultados    Resultado[]
+
+  @@index([grupoMadurez, epoca, campana])
+  @@index([localidadId])
+  @@map("ensayos")
+}
+
+model Resultado {
+  id         String   @id @default(cuid())
+  ensayoId   String   @map("ensayo_id")
+  ensayo     Ensayo   @relation(fields: [ensayoId], references: [id], onDelete: Cascade)
+  cultivarId String   @map("cultivar_id")
+  cultivar   Cultivar @relation(fields: [cultivarId], references: [id])
+  rindeKgHa  Float    @map("rinde_kg_ha")
+  indicePct  Float    @map("indice_pct")
+  // "+" (el mejor), "a" (sin diferencia significativa con el mejor) o null.
+  sig        String?
+  // 1 = mayor rinde del ensayo.
+  orden      Int
+
+  @@unique([ensayoId, cultivarId])
+  @@index([cultivarId])
+  @@map("resultados")
+}
+
+// Cada corrida de la ingesta. La recomendación guarda el hash de la versión
+// de los datos con la que se calculó.
+model IngestaDatos {
+  id        String   @id @default(cuid())
+  fuente    String
+  // sha256 de los archivos leídos, en orden de nombre.
+  hash      String
+  archivos  String[]
+  filas     Int
+  ensayos   Int
+  cultivares Int
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("ingestas_datos")
+}

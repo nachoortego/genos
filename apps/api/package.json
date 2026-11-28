@@ -11,6 +11,7 @@
     "prisma:migrate": "prisma migrate dev",
     "prisma:studio": "prisma studio",
     "db:seed": "prisma db seed",
+    "db:ingesta": "tsx prisma/ingesta-soyvar.ts",
     "test": "tsx --test \"src/**/*.spec.ts\"",
     "typecheck": "tsc --noEmit"
   },
