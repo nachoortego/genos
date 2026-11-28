@@ -43,9 +43,7 @@ export default function NuevoCampoPage() {
           Campos
         </Link>
         <h1 className="mt-3 text-[clamp(2.25rem,4.6vw,3.5rem)] leading-[0.95] font-bold tracking-[-0.045em]">
-          Cargá un campo.
-          <br />
-          <span className="text-ink-muted">Dónde está y cuánto rinde.</span>
+          Cargar campo
         </h1>
         <p className="mt-4 max-w-[56ch] text-lg leading-snug font-medium tracking-[-0.01em]">
           Con las coordenadas buscamos los ensayos cercanos. Con tus rindes ubicamos el ambiente de

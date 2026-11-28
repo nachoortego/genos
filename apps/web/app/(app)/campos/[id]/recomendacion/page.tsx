@@ -140,8 +140,6 @@ export default function RecomendacionPage() {
         </Link>
         <h1 className="mt-3 text-[clamp(2.25rem,4.6vw,3.5rem)] leading-[0.95] font-bold tracking-[-0.045em]">
           {campo.nombre}
-          <br />
-          <span className="text-ink-muted">Qué sembrar.</span>
         </h1>
         <div className="mt-5 flex flex-wrap items-center gap-2 text-sm">
           <Badge variant="neutral">

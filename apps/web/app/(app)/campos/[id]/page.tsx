@@ -69,9 +69,7 @@ export default function EditarCampoPage() {
           Campos
         </Link>
         <h1 className="mt-3 text-[clamp(2.25rem,4.6vw,3.5rem)] leading-[0.95] font-bold tracking-[-0.045em]">
-          {remoto.estado === "ok" ? remoto.data.nombre : "Campo"}
-          <br />
-          <span className="text-ink-muted">Editar.</span>
+          {remoto.estado === "ok" ? `Editar ${remoto.data.nombre}` : "Editar campo"}
         </h1>
       </div>
 

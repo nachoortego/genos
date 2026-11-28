@@ -69,13 +69,10 @@ export default function CamposPage() {
       <div className="enter flex flex-wrap items-end justify-between gap-6">
         <div>
           <h1 className="text-[clamp(2.25rem,4.6vw,3.5rem)] leading-[0.95] font-bold tracking-[-0.045em]">
-            Tus campos.
-            <br />
-            <span className="text-ink-muted">Cada uno, un ambiente.</span>
+            Campos
           </h1>
           <p className="mt-4 max-w-[52ch] text-lg leading-snug font-medium tracking-[-0.01em]">
-            Coordenadas y rindes propios por campaña. Si un campo tiene dos ambientes distintos,
-            cargalos por separado.
+            Si un campo tiene dos ambientes distintos, cargalos por separado.
           </p>
         </div>
       </div>

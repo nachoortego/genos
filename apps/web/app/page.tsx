@@ -126,9 +126,7 @@ export default function HomePage() {
             className="enter text-[clamp(2.25rem,4.8vw,4rem)] leading-[0.95] font-bold tracking-[-0.045em]"
             style={{ "--i": 3 } as React.CSSProperties}
           >
-            Elegí el cultivar.
-            <br />
-            <span className="text-[var(--brand-vaina)]">Con los ensayos de al lado.</span>
+            Qué soja sembrar en tu campo
           </h1>
           <p
             className="enter mt-5 max-w-[34rem] text-lg leading-snug font-medium tracking-[-0.01em] text-[var(--brand-crema)]/85"
@@ -162,9 +160,7 @@ export default function HomePage() {
               {TITLES[view]}
             </h2>
             <p className="mt-2 text-[15px] text-ink-muted">
-              {demo
-                ? "Probala con un usuario de demo, en un clic."
-                : "Tus campos y tus rindes son privados."}
+              {demo ? "Entrá con un usuario de prueba." : "Tus campos y tus rindes son privados."}
             </p>
           </div>
 
